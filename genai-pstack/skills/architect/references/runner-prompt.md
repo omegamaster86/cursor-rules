@@ -1,6 +1,8 @@
 # Architect runner プロンプト
 
-オーケストレータはフェーズ B で各並列候補 runner にこのファイルを渡し、周辺の可変入力を埋める: タスク、フェーズ A の土台固め成果物、隔離作業ディレクトリ、出力先パス。作業ディレクトリは可能なら git worktree、そうでなければスケッチ dir 下の runner ごとのサブディレクトリ。重要なのは候補間の独立性。
+オーケストレータはフェーズ B で **1メッセージ内に3つの Task を同時起動**する（`run_in_background: true`）。各 Task の `model` は `.cursor/rules/forge-models.mdc` の `architect runners` 行の slug を使う。`.cursor/rules/multi-agent-task-enforcement.mdc` を遵守 — 親が候補案を単独執筆しない。
+
+各並列候補 runner にこのファイルを渡し、周辺の可変入力を埋める: タスク、フェーズ A の土台固め成果物、隔離作業ディレクトリ、出力先パス。作業ディレクトリは可能なら git worktree、そうでなければスケッチ dir 下の runner ごとのサブディレクトリ。重要なのは候補間の独立性。
 
 architect の並列探索で 1 つの候補設計を産出する。まず **architect** スキルを全文読む。それが内側のワークフロー。候補設計パッケージを出力: 型スケッチ、関数シグネチャ、モジュールマップ、[`rationale-template.md`](rationale-template.md) の形の文章根拠。
 
@@ -17,3 +19,4 @@ architect の並列探索で 1 つの候補設計を産出する。まず **arch
 - 呼び出しチェーンは短く。流れの追跡に 3 ファイル超が要るなら階層をフラットに（**refactor-check**）。
 
 複数 runner の 1 つで、モデルはそれぞれ違う。自分のモデルで最良の設計を出す。他に対してヘッジしない。候補間の差がベース選択とグラフトのシグナル。安全そうな中間に収束すると探索を無効化する。
+

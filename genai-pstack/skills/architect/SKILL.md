@@ -28,9 +28,11 @@ disable-model-invocation: true
 
 ## フェーズ B: スケッチ
 
-設計スケッチタスクとフェーズ A の土台固め成果物で **multi-agent-candidates** スキルを実行する。各 runner に `references/runner-prompt.md` を渡す。各候補は `references/rationale-template.md` の形の設計パッケージを出す: 呼び出し側の使い方を先に書き、型スケッチ、関数シグネチャ、モジュールマップ、そこから導いた文章の根拠。
+設計スケッチタスクとフェーズ A の土台固め成果物で **multi-agent-candidates** スキルを実行する。**`.cursor/rules/multi-agent-task-enforcement.mdc` を遵守** — 1メッセージで3つの Task を `forge-models.mdc` の `architect runners` slug で並列起動。親が候補1/2/3を単独執筆しない。
 
-設定済み architect runner を使う（デフォルト `claude-opus-4-8-thinking-xhigh`、`gpt-5.5-high-fast`、`composer-2.5-fast`）。
+各 runner に `references/runner-prompt.md` を渡す。各候補は `references/rationale-template.md` の形の設計パッケージを出す: 呼び出し側の使い方を先に書き、型スケッチ、関数シグネチャ、モジュールマップ、そこから導いた文章の根拠。
+
+設定済み architect runner を使う（**正は `forge-models.mdc` の `architect runners` 行** — デフォルト `composer-2.5`、`cursor-grok-4.5-medium`、`claude-opus-5-thinking-medium`）。
 
 1 つの形の中の点修正ではなく、形全体の代替案を探索する。
 
