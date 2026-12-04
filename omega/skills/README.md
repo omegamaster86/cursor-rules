@@ -43,6 +43,7 @@
 | `ketchup` | このチャットでユーザー最後のメッセージ以降を平易にキャッチアップ（画像・図・action item ごとに判断材料） |
 | `ketchup-video` | `/ketchup` と同内容を短い無音スライド動画で示す（判断は動画下のテキスト） |
 | `statechart` | TLA+ と Mermaid で状態遷移・バグ経路を可視化（`/statechart`） |
+| `interactive-er-diagram` | DB／スキーマから単体 HTML のインタラクティブ全体 ER 図（ドメイン列・IE 記法・ホバー強調） |
 | `create-formal-verification-skill` | 形式的検証用 project-local スキル生成（TLA+ 等） |
 | `maintain-formal-verification-skill` | コード変更後に形式的検証をコードと再同期 |
 | `typescript-patterns` | TS 型パターン参照（`web-coding-standards` / 原則と併用） |
