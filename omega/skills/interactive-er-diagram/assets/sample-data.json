@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "title": "サンプル：業務DB 全体ER図",
+    "description": "レガシー修理・販売システムを想定したダミーデータです。ホバーで関連テーブルが強調表示されます。推測リレーションは破線です。",
+    "generatedAt": "2026-12-04"
+  },
+  "domains": [
+    { "id": "procurement", "label": "発注・入荷・仕入" },
+    { "id": "product", "label": "商品" },
+    { "id": "repair", "label": "修理・報告" },
+    { "id": "customer", "label": "顧客・請求" }
+  ],
+  "tables": [
+    {
+      "id": "SupplierMaster",
+      "physicalName": "SupplierMaster",
+      "labelJa": "仕入先マスター",
+      "count": 312,
+      "domainId": "procurement"
+    },
+    {
+      "id": "PurchaseOrder",
+      "physicalName": "PurchaseOrder",
+      "labelJa": "発注ヘッダー",
+      "count": 8842,
+      "domainId": "procurement"
+    },
+    {
+      "id": "PurchaseOrderLine",
+      "physicalName": "PurchaseOrderLine",
+      "labelJa": "発注明細",
+      "count": 42190,
+      "domainId": "procurement"
+    },
+    {
+      "id": "Receipt",
+      "physicalName": "Receipt",
+      "labelJa": "入荷ヘッダー",
+      "count": 7901,
+      "domainId": "procurement"
+    },
+    {
+      "id": "ReceiptLine",
+      "physicalName": "ReceiptLine",
+      "labelJa": "入荷明細",
+      "count": 38444,
+      "domainId": "procurement"
+    },
+    {
+      "id": "ProductMaster",
+      "physicalName": "ProductMaster",
+      "labelJa": "商品マスター",
+      "count": 14051,
+      "domainId": "product"
+    },
+    {
+      "id": "ProductCategory",
+      "physicalName": "ProductCategory",
+      "labelJa": "商品カテゴリ",
+      "count": 128,
+      "domainId": "product"
+    },
+    {
+      "id": "StockBalance",
+      "physicalName": "StockBalance",
+      "labelJa": "在庫残高",
+      "count": 22018,
+      "domainId": "product"
+    },
+    {
+      "id": "RepairOrder",
+      "physicalName": "RepairOrder",
+      "labelJa": "修理受付",
+      "count": 15670,
+      "domainId": "repair"
+    },
+    {
+      "id": "RepairReport",
+      "physicalName": "RepairReport",
+      "labelJa": "修理報告書",
+      "count": 14802,
+      "domainId": "repair"
+    },
+    {
+      "id": "WarrantyClaim",
+      "physicalName": "WarrantyClaim",
+      "labelJa": "保証申請",
+      "count": 2094,
+      "domainId": "repair"
+    },
+    {
+      "id": "CustomerMaster",
+      "physicalName": "CustomerMaster",
+      "labelJa": "顧客マスター",
+      "count": 98234,
+      "domainId": "customer"
+    },
+    {
+      "id": "CustomerContact",
+      "physicalName": "CustomerContact",
+      "labelJa": "顧客連絡先",
+      "count": 120441,
+      "domainId": "customer"
+    },
+    {
+      "id": "Invoice",
+      "physicalName": "Invoice",
+      "labelJa": "請求ヘッダー",
+      "count": 45120,
+      "domainId": "customer"
+    },
+    {
+      "id": "InvoiceLine",
+      "physicalName": "InvoiceLine",
+      "labelJa": "請求明細",
+      "count": 198330,
+      "domainId": "customer"
+    }
+  ],
+  "relations": [
+    {
+      "from": "PurchaseOrder",
+      "to": "SupplierMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "PurchaseOrderLine",
+      "to": "PurchaseOrder",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "PurchaseOrderLine",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "Receipt",
+      "to": "PurchaseOrder",
+      "fromCardinality": "many",
+      "toCardinality": "zeroOrOne",
+      "verified": true
+    },
+    {
+      "from": "ReceiptLine",
+      "to": "Receipt",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "ReceiptLine",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "ProductMaster",
+      "to": "ProductCategory",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "StockBalance",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "RepairOrder",
+      "to": "CustomerMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "RepairOrder",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "zeroOrOne",
+      "verified": true
+    },
+    {
+      "from": "RepairReport",
+      "to": "RepairOrder",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "WarrantyClaim",
+      "to": "RepairOrder",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "CustomerContact",
+      "to": "CustomerMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "Invoice",
+      "to": "CustomerMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "InvoiceLine",
+      "to": "Invoice",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "InvoiceLine",
+      "to": "RepairOrder",
+      "fromCardinality": "many",
+      "toCardinality": "zeroOrOne",
+      "verified": false,
+      "inferred": true,
+      "note": "RepairOrderId 列名から推測（FK制約なし）"
+    }
+  ]
+}
