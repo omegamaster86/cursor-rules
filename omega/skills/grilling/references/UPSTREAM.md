@@ -31,4 +31,4 @@ omega/skills/grilling/scripts/sync-from-upstream.sh
 
 ## 上流 SHA（omega スキル最終同期）
 
-`49dd158d1076134a641b33efb035946536778336`（`references/grilling-upstream.en.md` に英語正本コピー）
+`72188b29f453b07d5759c56e303e1542cb1cea92`（grilling: 調査中も frontier の残りを先に聞かない — `references/grilling-upstream.en.md` に英語正本コピー）
