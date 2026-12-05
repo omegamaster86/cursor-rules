@@ -62,6 +62,7 @@
 | `figure-it-out` | プレイブック不適合時の監査可能プラン設計 |
 | `benchmark-checklist` | perf 計測の vet（Perf / Hillclimb と併用） |
 | `correct` | 繰り返しミスを repo 変更で再発不能に（architecture → lint → test） |
+| `no-prose` | エージェント向け散文の監査、enforce 可能分の code 化、blind ablation による刈り込み（`/no-prose`） |
 | `decision-log` | 長時間 run の監査証跡（Notion DB 正本。forge プレイブック・figure-it-out からルーティング） |
 | `create-verification-skill` | PJ 固有の動作確認スキルと feature map を生成 |
 | `maintain-verification-skill` | 上記のソース読み + ライブ drive によるメンテ |
