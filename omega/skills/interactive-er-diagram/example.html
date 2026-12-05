@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ER図</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a222d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88, 166, 255, 0.45);
+      --dim-opacity: 0.22;
+      --node-bg: #21262d;
+      --transition: 0.28s ease;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100%;
+    }
+    .header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      z-index: 10;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .desc {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend svg { flex-shrink: 0; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .toolbar input[type="search"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      min-width: 200px;
+      font-size: 0.85rem;
+    }
+    .toolbar button {
+      background: var(--node-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .hint { font-size: 0.72rem; color: var(--muted); }
+    .viewport {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background:
+        radial-gradient(circle at 1px 1px, #252b33 1px, transparent 0) 0 0 / 24px 24px;
+    }
+    .viewport.dragging { cursor: grabbing; }
+    .stage-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+  .edges-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .edges-svg .edge-hit {
+      pointer-events: stroke;
+      stroke: transparent;
+      stroke-width: 14;
+      fill: none;
+      cursor: default;
+    }
+    .edge-line {
+      fill: none;
+      stroke: #4a5568;
+      stroke-width: 1.5;
+      transition: stroke var(--transition), opacity var(--transition), filter var(--transition);
+    }
+    .edge-line.inferred { stroke-dasharray: 6 4; stroke: #6b7280; }
+    .cardinality { transition: stroke var(--transition), opacity var(--transition); }
+    .cardinality line, .cardinality path { stroke: #6b7280; stroke-width: 1.5; fill: none; }
+    .cardinality.inferred line, .cardinality.inferred path { stroke-dasharray: 4 3; }
+    .columns {
+      display: flex;
+      align-items: flex-start;
+      gap: 48px;
+      padding: 32px 40px 80px;
+      position: relative;
+      z-index: 1;
+    }
+    .domain-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 200px;
+      max-width: 240px;
+    }
+    .domain-title {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    .table-node {
+      background: var(--node-bg);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition:
+        border-color var(--transition),
+        box-shadow var(--transition),
+        opacity var(--transition),
+        filter var(--transition);
+    }
+    .table-node .row-phys {
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      border-bottom: 1px solid var(--border);
+      word-break: break-all;
+    }
+    .table-node .row-ja {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .table-node.search-match { border-color: #d29922; }
+    .table-node.dim {
+      opacity: var(--dim-opacity);
+      filter: grayscale(0.4);
+    }
+    .table-node.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--accent-glow);
+      opacity: 1;
+      filter: none;
+    }
+    .table-node.related {
+      border-color: #79b8ff;
+      box-shadow: 0 0 12px rgba(121, 184, 255, 0.35);
+      opacity: 1;
+      filter: none;
+    }
+    .table-node.pinned {
+      border-color: #3fb950;
+      box-shadow: 0 0 0 1px #3fb950, 0 0 16px rgba(63, 185, 80, 0.35);
+    }
+    .edge-group.dim .edge-line,
+    .edge-group.dim .cardinality { opacity: var(--dim-opacity); }
+    .edge-group.active .edge-line {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 4px var(--accent-glow));
+      opacity: 1;
+    }
+    .edge-group.active .cardinality line,
+    .edge-group.active .cardinality path { stroke: var(--accent); opacity: 1; }
+    .isolated-badge {
+      font-size: 0.65rem;
+      color: #d29922;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header" id="header"></header>
+    <div class="viewport" id="viewport">
+      <div class="stage-wrap" id="stage">
+        <svg class="edges-svg" id="edges"></svg>
+        <div class="columns" id="columns"></div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="er-data">{
+  "meta": {
+    "title": "サンプル：業務DB 全体ER図",
+    "description": "レガシー修理・販売システムを想定したダミーデータです。ホバーで関連テーブルが強調表示されます。推測リレーションは破線です。",
+    "generatedAt": "2026-12-04"
+  },
+  "domains": [
+    { "id": "procurement", "label": "発注・入荷・仕入" },
+    { "id": "product", "label": "商品" },
+    { "id": "repair", "label": "修理・報告" },
+    { "id": "customer", "label": "顧客・請求" }
+  ],
+  "tables": [
+    {
+      "id": "SupplierMaster",
+      "physicalName": "SupplierMaster",
+      "labelJa": "仕入先マスター",
+      "count": 312,
+      "domainId": "procurement"
+    },
+    {
+      "id": "PurchaseOrder",
+      "physicalName": "PurchaseOrder",
+      "labelJa": "発注ヘッダー",
+      "count": 8842,
+      "domainId": "procurement"
+    },
+    {
+      "id": "PurchaseOrderLine",
+      "physicalName": "PurchaseOrderLine",
+      "labelJa": "発注明細",
+      "count": 42190,
+      "domainId": "procurement"
+    },
+    {
+      "id": "Receipt",
+      "physicalName": "Receipt",
+      "labelJa": "入荷ヘッダー",
+      "count": 7901,
+      "domainId": "procurement"
+    },
+    {
+      "id": "ReceiptLine",
+      "physicalName": "ReceiptLine",
+      "labelJa": "入荷明細",
+      "count": 38444,
+      "domainId": "procurement"
+    },
+    {
+      "id": "ProductMaster",
+      "physicalName": "ProductMaster",
+      "labelJa": "商品マスター",
+      "count": 14051,
+      "domainId": "product"
+    },
+    {
+      "id": "ProductCategory",
+      "physicalName": "ProductCategory",
+      "labelJa": "商品カテゴリ",
+      "count": 128,
+      "domainId": "product"
+    },
+    {
+      "id": "StockBalance",
+      "physicalName": "StockBalance",
+      "labelJa": "在庫残高",
+      "count": 22018,
+      "domainId": "product"
+    },
+    {
+      "id": "RepairOrder",
+      "physicalName": "RepairOrder",
+      "labelJa": "修理受付",
+      "count": 15670,
+      "domainId": "repair"
+    },
+    {
+      "id": "RepairReport",
+      "physicalName": "RepairReport",
+      "labelJa": "修理報告書",
+      "count": 14802,
+      "domainId": "repair"
+    },
+    {
+      "id": "WarrantyClaim",
+      "physicalName": "WarrantyClaim",
+      "labelJa": "保証申請",
+      "count": 2094,
+      "domainId": "repair"
+    },
+    {
+      "id": "CustomerMaster",
+      "physicalName": "CustomerMaster",
+      "labelJa": "顧客マスター",
+      "count": 98234,
+      "domainId": "customer"
+    },
+    {
+      "id": "CustomerContact",
+      "physicalName": "CustomerContact",
+      "labelJa": "顧客連絡先",
+      "count": 120441,
+      "domainId": "customer"
+    },
+    {
+      "id": "Invoice",
+      "physicalName": "Invoice",
+      "labelJa": "請求ヘッダー",
+      "count": 45120,
+      "domainId": "customer"
+    },
+    {
+      "id": "InvoiceLine",
+      "physicalName": "InvoiceLine",
+      "labelJa": "請求明細",
+      "count": 198330,
+      "domainId": "customer"
+    }
+  ],
+  "relations": [
+    {
+      "from": "PurchaseOrder",
+      "to": "SupplierMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "PurchaseOrderLine",
+      "to": "PurchaseOrder",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "PurchaseOrderLine",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "Receipt",
+      "to": "PurchaseOrder",
+      "fromCardinality": "many",
+      "toCardinality": "zeroOrOne",
+      "verified": true
+    },
+    {
+      "from": "ReceiptLine",
+      "to": "Receipt",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "ReceiptLine",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "ProductMaster",
+      "to": "ProductCategory",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "StockBalance",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "RepairOrder",
+      "to": "CustomerMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "RepairOrder",
+      "to": "ProductMaster",
+      "fromCardinality": "many",
+      "toCardinality": "zeroOrOne",
+      "verified": true
+    },
+    {
+      "from": "RepairReport",
+      "to": "RepairOrder",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "WarrantyClaim",
+      "to": "RepairOrder",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "CustomerContact",
+      "to": "CustomerMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "Invoice",
+      "to": "CustomerMaster",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "InvoiceLine",
+      "to": "Invoice",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "verified": true
+    },
+    {
+      "from": "InvoiceLine",
+      "to": "RepairOrder",
+      "fromCardinality": "many",
+      "toCardinality": "zeroOrOne",
+      "verified": false,
+      "inferred": true,
+      "note": "RepairOrderId 列名から推測（FK制約なし）"
+    }
+  ]
+}</script>
+  <script>
+(function () {
+  const raw = document.getElementById("er-data").textContent.trim();
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータのJSONが不正です: " + e.message + "</pre>";
+    return;
+  }
+
+  const fmtCount = (n) => (n == null ? "—" : Number(n).toLocaleString("ja-JP") + "件");
+
+  function buildHeader() {
+    const h = document.getElementById("header");
+    const meta = data.meta || {};
+    h.innerHTML = `
+      <h1>${escapeHtml(meta.title || "全体ER図")}</h1>
+      <p class="desc">${escapeHtml(meta.description || "")}</p>
+      <div class="legend">
+        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="#58a6ff" stroke-width="2"/></svg> 関連（ホバー／選択）</span>
+        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="6 4"/></svg> 推測リレーション</span>
+        <span><svg width="18" height="14"><line x1="9" y1="2" x2="9" y2="12" stroke="#6b7280" stroke-width="2"/><line x1="4" y1="7" x2="14" y2="7" stroke="#6b7280" stroke-width="2"/></svg> 1（必須）</span>
+        <span><svg width="18" height="14"><circle cx="5" cy="7" r="3" fill="none" stroke="#6b7280"/><line x1="10" y1="7" x2="16" y2="7" stroke="#6b7280"/></svg> 0..1</span>
+        <span><svg width="22" height="14"><path d="M2 7 L8 4 L8 10 Z M8 7 L14 4 M8 7 L14 10" fill="none" stroke="#6b7280" stroke-width="1.2"/></svg> 多</span>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="テーブル名で検索…" autocomplete="off" />
+        <button type="button" id="zoom-in">＋</button>
+        <button type="button" id="zoom-out">－</button>
+        <button type="button" id="zoom-reset">100%</button>
+        <button type="button" id="clear-pin">固定解除</button>
+        <span class="hint">ドラッグでパン · ホイールでズーム · クリックでハイライト固定</span>
+      </div>`;
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  const tableById = new Map(data.tables.map((t) => [t.id, t]));
+  const domains = data.domains || [];
+  const relations = data.relations || [];
+  const adj = new Map();
+  data.tables.forEach((t) => adj.set(t.id, new Set()));
+  relations.forEach((r) => {
+    adj.get(r.from)?.add(r.to);
+    adj.get(r.to)?.add(r.from);
+  });
+
+  const connectedIds = new Set();
+  relations.forEach((r) => {
+    connectedIds.add(r.from);
+    connectedIds.add(r.to);
+  });
+
+  let pinnedId = null;
+  let hoverId = null;
+
+  buildHeader();
+  renderColumns();
+  requestAnimationFrame(() => {
+    layoutEdges();
+    bindInteractions();
+  });
+
+  function renderColumns() {
+    const byDomain = new Map(domains.map((d) => [d.id, []]));
+    data.tables.forEach((t) => {
+      if (!byDomain.has(t.domainId)) byDomain.set(t.domainId, []);
+      byDomain.get(t.domainId).push(t);
+    });
+    const cols = document.getElementById("columns");
+    cols.innerHTML = "";
+    domains.forEach((dom) => {
+      const col = document.createElement("div");
+      col.className = "domain-col";
+      col.dataset.domain = dom.id;
+      const title = document.createElement("div");
+      title.className = "domain-title";
+      title.textContent = dom.label;
+      col.appendChild(title);
+      const tables = byDomain.get(dom.id) || [];
+      tables.sort((a, b) => a.physicalName.localeCompare(b.physicalName));
+      tables.forEach((t) => {
+        const el = document.createElement("div");
+        el.className = "table-node";
+        el.dataset.tableId = t.id;
+        const isolated = relations.length && !connectedIds.has(t.id);
+        el.innerHTML = `
+          <div class="row-phys">${escapeHtml(t.physicalName)}${isolated ? '<span class="isolated-badge">孤立</span>' : ""}</div>
+          <div class="row-ja">${escapeHtml(t.labelJa)} ${fmtCount(t.count)}</div>`;
+        col.appendChild(el);
+      });
+      cols.appendChild(col);
+    });
+  }
+
+  function nodeCenter(el) {
+    const stage = document.getElementById("stage");
+    const sr = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left + r.right) / 2 - sr.left,
+      y: (r.top + r.bottom) / 2 - sr.top,
+    };
+  }
+
+  function sidePoint(el, toward) {
+    const stage = document.getElementById("stage");
+    const sr = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const cx = (r.left + r.right) / 2 - sr.left;
+    const cy = (r.top + r.bottom) / 2 - sr.top;
+    const dx = toward.x - cx;
+    const dy = toward.y - cy;
+    const hw = r.width / 2;
+    const hh = r.height / 2;
+    const sx = Math.abs(dx) < 1e-6 ? Infinity : hw / Math.abs(dx);
+    const sy = Math.abs(dy) < 1e-6 ? Infinity : hh / Math.abs(dy);
+    const t = Math.min(sx, sy);
+    return { x: cx + dx * t, y: cy + dy * t };
+  }
+
+  function cardinalityMarker(card, angle, x, y) {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "cardinality");
+    g.setAttribute("transform", `translate(${x},${y}) rotate(${(angle * 180) / Math.PI})`);
+    const s = 7;
+    if (card === "many") {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", `M0,0 L${s},${-s * 0.65} M0,0 L${s},${s * 0.65} M0,0 L${s},0`);
+      g.appendChild(p);
+    } else if (card === "zeroOrOne") {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", "-4");
+      c.setAttribute("cy", "0");
+      c.setAttribute("r", "3");
+      g.appendChild(c);
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", "2");
+      l.setAttribute("y1", "-5");
+      l.setAttribute("x2", "2");
+      l.setAttribute("y2", "5");
+      g.appendChild(l);
+    } else {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", "0");
+      l.setAttribute("y1", "-5");
+      l.setAttribute("x2", "0");
+      l.setAttribute("y2", "5");
+      g.appendChild(l);
+    }
+    return g;
+  }
+
+  function layoutEdges() {
+    const svg = document.getElementById("edges");
+    const stage = document.getElementById("stage");
+    const cols = document.getElementById("columns");
+    const w = cols.offsetWidth + 80;
+    const h = cols.offsetHeight + 80;
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    stage.style.width = w + "px";
+    stage.style.minHeight = h + "px";
+    svg.innerHTML = "";
+
+    relations.forEach((rel, idx) => {
+      const fromEl = document.querySelector(`[data-table-id="${rel.from}"]`);
+      const toEl = document.querySelector(`[data-table-id="${rel.to}"]`);
+      if (!fromEl || !toEl) return;
+
+      const cFrom = nodeCenter(fromEl);
+      const cTo = nodeCenter(toEl);
+      const pFrom = sidePoint(fromEl, cTo);
+      const pTo = sidePoint(toEl, cFrom);
+      const mx = (pFrom.x + pTo.x) / 2;
+      const d = `M ${pFrom.x} ${pFrom.y} C ${mx} ${pFrom.y}, ${mx} ${pTo.y}, ${pTo.x} ${pTo.y}`;
+      const angleFrom = Math.atan2(pTo.y - pFrom.y, pTo.x - pFrom.x);
+      const angleTo = angleFrom + Math.PI;
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.classList.add("edge-group");
+      g.dataset.edgeId = String(idx);
+      g.dataset.from = rel.from;
+      g.dataset.to = rel.to;
+
+      const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      hit.setAttribute("class", "edge-hit");
+      hit.setAttribute("d", d);
+
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("class", "edge-line" + (rel.inferred ? " inferred" : ""));
+      line.setAttribute("d", d);
+
+      const cardFrom = cardinalityMarker(rel.fromCardinality || "many", angleFrom, pFrom.x, pFrom.y);
+      const cardTo = cardinalityMarker(rel.toCardinality || "one", angleTo, pTo.x, pTo.y);
+      if (rel.inferred) {
+        cardFrom.classList.add("inferred");
+        cardTo.classList.add("inferred");
+      }
+
+      g.appendChild(hit);
+      g.appendChild(line);
+      g.appendChild(cardFrom);
+      g.appendChild(cardTo);
+      svg.appendChild(g);
+    });
+  }
+
+  function applyHighlight(focusId) {
+    const active = focusId || pinnedId || hoverId;
+    document.querySelectorAll(".table-node").forEach((n) => {
+      n.classList.remove("active", "related", "dim", "pinned");
+      const id = n.dataset.tableId;
+      if (!active) return;
+      if (id === pinnedId) n.classList.add("pinned");
+      if (id === active) {
+        n.classList.add("active");
+        return;
+      }
+      if (adj.get(active)?.has(id)) {
+        n.classList.add("related");
+        return;
+      }
+      n.classList.add("dim");
+    });
+    document.querySelectorAll(".edge-group").forEach((g) => {
+      g.classList.remove("active", "dim");
+      if (!active) return;
+      const f = g.dataset.from;
+      const t = g.dataset.to;
+      if (f === active || t === active) g.classList.add("active");
+      else g.classList.add("dim");
+    });
+  }
+
+  function bindInteractions() {
+    document.querySelectorAll(".table-node").forEach((n) => {
+      n.addEventListener("mouseenter", () => {
+        if (!pinnedId) {
+          hoverId = n.dataset.tableId;
+          applyHighlight();
+        }
+      });
+      n.addEventListener("mouseleave", () => {
+        hoverId = null;
+        if (!pinnedId) applyHighlight();
+      });
+      n.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = n.dataset.tableId;
+        pinnedId = pinnedId === id ? null : id;
+        applyHighlight();
+      });
+    });
+
+    document.getElementById("clear-pin").addEventListener("click", () => {
+      pinnedId = null;
+      applyHighlight();
+    });
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".table-node").forEach((n) => {
+        n.classList.remove("search-match");
+        if (!q) return;
+        const t = tableById.get(n.dataset.tableId);
+        const hay = (t.physicalName + " " + t.labelJa).toLowerCase();
+        if (hay.includes(q)) n.classList.add("search-match");
+      });
+    });
+
+    let scale = 1;
+    let tx = 40;
+    let ty = 20;
+    const stage = document.getElementById("stage");
+    const viewport = document.getElementById("viewport");
+
+    function applyTransform() {
+      stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    }
+    applyTransform();
+
+    function zoomAt(factor, cx, cy) {
+      const rect = viewport.getBoundingClientRect();
+      const px = (cx ?? rect.width / 2) - rect.left;
+      const py = (cy ?? rect.height / 2) - rect.top;
+      const wx = (px - tx) / scale;
+      const wy = (py - ty) / scale;
+      scale = Math.min(2.5, Math.max(0.35, scale * factor));
+      tx = px - wx * scale;
+      ty = py - wy * scale;
+      applyTransform();
+    }
+
+    document.getElementById("zoom-in").addEventListener("click", () => zoomAt(1.15));
+    document.getElementById("zoom-out").addEventListener("click", () => zoomAt(1 / 1.15));
+    document.getElementById("zoom-reset").addEventListener("click", () => {
+      scale = 1;
+      tx = 40;
+      ty = 20;
+      applyTransform();
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoomAt(e.deltaY < 0 ? 1.08 : 1 / 1.08, e.clientX, e.clientY);
+    }, { passive: false });
+
+    let drag = null;
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".table-node")) return;
+      drag = { x: e.clientX, y: e.clientY, tx, ty };
+      viewport.classList.add("dragging");
+      viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      tx = drag.tx + (e.clientX - drag.x);
+      ty = drag.ty + (e.clientY - drag.y);
+      applyTransform();
+    });
+    viewport.addEventListener("pointerup", () => {
+      drag = null;
+      viewport.classList.remove("dragging");
+    });
+
+    window.addEventListener("resize", () => layoutEdges());
+  }
+})();
+  </script>
+</body>
+</html>
