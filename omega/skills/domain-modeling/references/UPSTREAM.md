@@ -14,6 +14,11 @@
 
 ドメイン文書の `CONTEXT.md` → `GLOSSARY.md` リネームは SKILL に明記。既存 repo は `git mv` で追随。
 
+## 上流 SHA（omega スキル最終同期）
+
+- `72188b29f453b07d5759c56e303e1542cb1cea92` — mattpocock-skills ミラー全体（`mattpocock-skills/UPSTREAM_COMMIT`）
+- ADR **Status** frontmatter 削除・「When a decision changes」・SKILL の bounded-context リンク — 上流 `64dedfb` 相当（`72188b2` ミラーに含む）
+
 ## 上流を更新する
 
 ```bash
