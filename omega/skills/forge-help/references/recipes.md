@@ -31,6 +31,7 @@
 
 ## レビューと ship
 
+- `/no-prose <dir または repo>` — エージェント向け markdown を監査し、enforce 可能な規則を code と lint に移し、残りは blind ablation で刈る。
 - ブランチで `/agent-review`。疑って。まだ変更しない。dismiss も読む。`
 - `/swarm <dir> 下の各 package を check script で確認。package あたり 1 worker。1 本の report。`
 - `/forge-mode PR を開く。小さく順序付き commit、説明に evidence。`
