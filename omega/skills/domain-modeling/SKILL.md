@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## File structure
 
-多くの repo は単一コンテキスト：
+多くの repo は [bounded context](https://martinfowler.com/bliki/BoundedContext.html)（DDD の意味での）が単一：
 
 ```
 /
