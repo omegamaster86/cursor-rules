@@ -35,6 +35,7 @@ forge-mode から他スキル・コマンドへ委譲するときの参照。
 | セットアップ・スキル選びの案内 | **`forge-help`** スキル（`/forge-help`） |
 | ベンチ実行・自分で測った speedup / regression の報告 | **`benchmark-checklist`** スキル（`explain-the-number` 原則） |
 | オペレーターが繰り返し直すミスクラス | **`correct`** スキル |
+| エージェント向け doc・rule・skill の散文削減 | **`no-prose`** スキル |
 | PR 準拠チェック | `nextjs-code-review`, `supabase-code-review` |
 | 何を作るか・非ゴール・用語が未確定 | **`plan-interview` に戻す。** プレイブックに入らない。親は grilling を自己起動せず、ユーザーに `/plan-interview` を案内する |
 | 観測すれば決まる分岐（レイアウト、タイミング、出力） | Prototype。人間に聞かない（Intent gate が blocked のときは使わない） |

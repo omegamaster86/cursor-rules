@@ -247,6 +247,7 @@ Dashboard または Agents Window から環境を再 Build する。
 | ファイル調査 | `/file-brief` |
 | 流用チェック | `/reuse-check` |
 | リファクタ・削減チェック | `/refactor-check` |
+| エージェント向け散文の削減 | `/no-prose` |
 | コード仕上げ（挙動不変） | **`code-simplifier`** スキル |
 | 完了前検証 | `/verify-done` |
 | PJ の動作確認レシピ | `/create-verification-skill`（初回） / `/maintain-verification-skill`（更新） |
@@ -270,7 +271,7 @@ Dashboard または Agents Window から環境を再 Build する。
 | pstack `arena` | 未採用。**`multi-agent-candidates`**（`/architect` 経由可） |
 | pstack `show-me-your-work` | 未採用。**`decision-log`**（Notion）を監査正本 |
 | pstack `teach` / `automate-me` / `bro` | 採用（`omega/skills/teach`、`automate-me`、`bro`） |
-| pstack `correct` / `benchmark-checklist` | 採用（`omega/skills/correct`、`benchmark-checklist`）。原則 **explain-the-number** は `principle-explain-the-number` |
+| pstack `correct` / `no-prose` / `benchmark-checklist` | 採用（`omega/skills/correct`、`no-prose`、`benchmark-checklist`）。原則 **explain-the-number** は `principle-explain-the-number` |
 | `poteto-agent` | **`forge-agent`** にリネーム |
 | `cursor-team-kit`（deslop, control-*） | 未導入時は skip、手動 verify で代替 |
 | grilling vs never-block | **Intent gate。** Align は `/plan-interview`（→ `grilling` の frontier ラウンド）。Ship は `/forge-mode`。同じターンで両方オンにしない |
