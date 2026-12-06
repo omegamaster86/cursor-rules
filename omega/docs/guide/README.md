@@ -14,7 +14,7 @@ omega は **Align（何を・なぜ）** と **Ship（厳密な実装・検証�
 6. [PR と land](./06-ship-pr.md) — Babysit、Shipping、レビュー orchestrator
 7. [離席・夜間](./07-overnight.md) — `decision-log`、Autopilot、Orchestrate
 8. [原則で舵を取る](./08-principles.md) — `principle-*` 24 本
-9. [自分用にする](./09-customize.md) — `forge-models.mdc`、スキル追加
+9. [自分用にする](./09-customize.md) — `forge-models.mdc`、スキル追加、`/correct` と `/no-prose`
 10. [レシピと落とし穴](./10-recipes.md)
 
 初回は上から順に。以降は各ページ単体で参照できます。

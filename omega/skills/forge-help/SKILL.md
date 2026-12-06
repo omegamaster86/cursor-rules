@@ -82,11 +82,17 @@ disable-model-invocation: true
 | ロール別モデル | [`/setup-forge`](../setup-forge/SKILL.md) |
 | セッション後のスキル改善 | [`/reflect`](../reflect/SKILL.md) |
 | 繰り返しミスの構造修正 | [`/correct`](../correct/SKILL.md) |
+| エージェント向け散文の監査（enforce 可能分は code 化、残りは blind ablation で刈る） | [`/no-prose`](../no-prose/SKILL.md) |
 | 案内 | `/forge-help` |
 
 原則は **`principle-*`**（`omega/skills/principle-<name>/SKILL.md`）。`/principle-<name>` で 1 本だけ載せられる。ユーザーは名前でも steer（例: prove it works）。[ガイド 08](../../docs/guide/08-principles.md)。
 
+- `/how` はコードの動き、`/why` は理由、`/teach` は両方を走らせて平易に説明する。
+- `/multi-agent-candidates` は同一 brief の並列案をマージする。`/swarm` はスライス分割やレースで 1 report にまとめる。
+- `/agent-review` は diff をレビューする。`/blast-radius` は diff 外の破壊と安全を支える 1 事実の証明を見る。
 - `/recall` は最近の複数チャットから topic の文脈を再構築する。`/ketchup` はこのチャットだけで、ユーザー最後のメッセージ以降を扱う。特定チャットや branch の再開は Session pickup プレイブック。
+- `/figure-it-out` は 1 本の厳密 run を設計する。Autonomous run プレイブックは 1 タスクを完了条件まで走らせる。
+- `/correct` は繰り返すミスクラスから始めて fix をエンコードする。`/no-prose` は既存の doc・rule・skill を俯瞰監査し、blind ablation で基準を外した散文を削除する。
 
 ## プレイブック
 
@@ -103,6 +109,13 @@ disable-model-invocation: true
 | 夜間で進捗ゼロ | `/loop` は完了 predicate が必要（[ガイド 07](../../docs/guide/07-overnight.md)） |
 
 [`references/prompting.md`](references/prompting.md)、[ガイド 10](../../docs/guide/10-recipes.md)。
+
+## omega を自分用にする
+
+- [`/automate-me`](../automate-me/SKILL.md) — 個人用 `-mode` スキルを起草
+- [`/reflect`](../reflect/SKILL.md) — セッション後にスキル edits へ
+- `/forge-mode write a skill for <workflow>` — authoring プレイブック。eval プレイブックは skill 変更を blind で試す
+- [`/correct`](../correct/SKILL.md) と [`/no-prose`](../no-prose/SKILL.md) — 上記 [ガイド 09](../../docs/guide/09-customize.md)
 
 ## 返信
 
