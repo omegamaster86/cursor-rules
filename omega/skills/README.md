@@ -42,7 +42,7 @@
 | `recall` | チャット履歴からコンテキスト再構築 |
 | `ketchup` | このチャットでユーザー最後のメッセージ以降を平易にキャッチアップ（画像・図・action item ごとに判断材料） |
 | `ketchup-video` | `/ketchup` と同内容を短い無音スライド動画で示す（判断は動画下のテキスト） |
-| `statechart` | TLA+ と Mermaid で状態遷移・バグ経路を可視化（`/statechart`） |
+| `statechart` | TLA+ の状態遷移、または Lean 4 の証明を Mermaid で可視化（`/statechart`） |
 | `visualize-er` | DB／スキーマから単体 HTML のビジュアライズ ER（ドメイン列・IE 記法・ホバー強調） |
 | `create-formal-verification-skill` | 形式的検証用 project-local スキル生成（TLA+ 等） |
 | `maintain-formal-verification-skill` | コード変更後に形式的検証をコードと再同期 |
