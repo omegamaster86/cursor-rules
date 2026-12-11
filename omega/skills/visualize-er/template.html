@@ -223,15 +223,14 @@
       </div>
     </div>
   </div>
-  <script type="application/json" id="er-data">__ER_JSON__</script>
+  <script id="er-data">
+    window.__ER_DATA__ = __ER_JSON__;
+  </script>
   <script>
 (function () {
-  const raw = document.getElementById("er-data").textContent.trim();
-  let data;
-  try {
-    data = JSON.parse(raw);
-  } catch (e) {
-    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータのJSONが不正です: " + e.message + "</pre>";
+  const data = window.__ER_DATA__;
+  if (!data || !Array.isArray(data.tables)) {
+    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータが読み込めません</pre>";
     return;
   }
 

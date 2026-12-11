@@ -223,7 +223,8 @@
       </div>
     </div>
   </div>
-  <script type="application/json" id="er-data">{
+  <script id="er-data">
+    window.__ER_DATA__ = {
   "meta": {
     "title": "サンプル：業務DB 全体ER図",
     "description": "レガシー修理・販売システムを想定したダミーデータです。ホバーで関連テーブルが強調表示されます。推測リレーションは破線です。",
@@ -458,15 +459,13 @@
       "note": "RepairOrderId 列名から推測（FK制約なし）"
     }
   ]
-}</script>
+};
+  </script>
   <script>
 (function () {
-  const raw = document.getElementById("er-data").textContent.trim();
-  let data;
-  try {
-    data = JSON.parse(raw);
-  } catch (e) {
-    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータのJSONが不正です: " + e.message + "</pre>";
+  const data = window.__ER_DATA__;
+  if (!data || !Array.isArray(data.tables)) {
+    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータが読み込めません</pre>";
     return;
   }
 
