@@ -312,7 +312,6 @@
     return;
   }
 
-  const fmtCount = (n) => (n == null ? "—" : Number(n).toLocaleString("ja-JP") + "件");
   const STEP_MS = 1400;
 
   function escapeHtml(s) {
@@ -458,7 +457,7 @@
           : "";
         el.innerHTML = `
           <div class="row-phys">${escapeHtml(t.physicalName)}${isolated ? '<span class="isolated-badge">孤立</span>' : ""}</div>
-          <div class="row-ja">${escapeHtml(t.labelJa)} ${fmtCount(t.count)}</div>${keyHtml}`;
+          <div class="row-ja">${escapeHtml(t.labelJa)}</div>${keyHtml}`;
         col.appendChild(el);
       });
       cols.appendChild(col);
@@ -855,3 +854,4 @@
   </script>
 </body>
 </html>
+
