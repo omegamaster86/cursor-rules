@@ -40,7 +40,7 @@ node <skill dir>/scripts/embed-data.mjs \
 
 **DB に読み取り接続できるとき**（優先）:
 
-- テーブル一覧・件数: `information_schema.tables` または各 DB のメタデータ
+- テーブル一覧: `information_schema.tables` または各 DB のメタデータ
 - 外部キー: `information_schema.referential_constraints` / `key_column_usage`（MySQL・PostgreSQL・SQL Server など）
 - 主キーと外部キーの**列名**（図で黄色くするつなぎ番号）。全カラムは取らない
 - 制約名と列名を突き合わせ、リレーション候補を列挙する
@@ -94,7 +94,6 @@ LIMIT 5;
 
 - `physicalName`: DB 上のテーブル名
 - `labelJa`: 業務文書・画面で使われる呼び名
-- `count`: `SELECT COUNT(*)`（大きいテーブルは概算でもよいが、わかる場合は正確に）
 
 **孤立テーブル**（どのリレーションにも載らない表）も `tables` に残し、ノードに「孤立」と表示する。
 
@@ -118,7 +117,6 @@ LIMIT 5;
     "id": "ProductMaster",
     "physicalName": "ProductMaster",
     "labelJa": "商品マスター",
-    "count": 14051,
     "domainId": "product",
     "keys": [{ "name": "ProductId", "role": "pk" }]
   }],
@@ -152,7 +150,7 @@ LIMIT 5;
 ブラウザで HTML を開き、次を確認する。
 
 - [ ] タイトル・説明・凡例が左上（ヘッダー）に表示される
-- [ ] ドメイン列の見出しの下にテーブルノードが並ぶ（上段: 物理名、下段: 日本語＋件数）
+- [ ] ドメイン列の見出しの下にテーブルノードが並ぶ（上段: 物理名、下段: 日本語名。件数は出さない）
 - [ ] テーブルにホバーするとそのノードと**直接**つながるノード・線だけが青く光り、他は暗くなる（CSS トランジション）
 - [ ] ホバー中、下に関係の文章が出る。`relations[].keys` の列名だけが黄色くなる
 - [ ] `flows` があるとき「再生」で `steps` が順に光り、今の一歩の文章と黄色い列が出る。「停止」で戻る
@@ -173,6 +171,6 @@ LIMIT 5;
 
 ## 注意
 
-- 本番 DB への負荷: 件数・多重度確認はオフピーク推奨。`COUNT(*)` が重い場合は統計や概算を使い、`meta.description` に記載する
+- 本番 DB への負荷: 多重度の確認はオフピーク推奨。全件の集計が重い場合は統計情報で判断し、未確認なら `verified` を付けない
 - 個人情報: HTML に行データを埋め込まない（集計・メタのみ）
 - スキル配布物の更新時は `example.html` を `sample-data.json` から再生成する
