@@ -1,6 +1,6 @@
 ---
 name: principle-type-system-discipline
-description: "Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
+description: "型の設計、関数シグネチャのレビュー、静的型付き言語でのコード記述時に適用。不正な状態を表現不能にし、意味のあるプリミティブをブランドし、外部データは境界でパースし、バリアントを網羅し、権威あるスキーマから導出する。"
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: principle-build-the-lever
-description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+description: "一括作業に限らず、非自明な作業（編集、マイグレーション、分析、チェック）に適用。手作業の代わりに、それを行うか証明する道具（codemod、スクリプト、ジェネレータ、サブエージェントが従うスキル）を作る。その道具が、レビュアーが再実行できる成果物になる。"
 disable-model-invocation: true
 ---
 

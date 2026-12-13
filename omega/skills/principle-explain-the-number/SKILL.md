@@ -1,6 +1,6 @@
 ---
 name: principle-explain-the-number
-description: "Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
+description: "計測する前、および計測した数値（speedup、regression、スループット、レイテンシ、eval 結果）を信じ・報告し・それに基づいて動く前に適用。何が上限かを特定し、思っている作業以外を測っていないことを確認する。"
 disable-model-invocation: true
 ---
 

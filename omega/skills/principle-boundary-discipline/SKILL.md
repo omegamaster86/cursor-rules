@@ -1,6 +1,6 @@
 ---
 name: principle-boundary-discipline
-description: "Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
+description: "バリデーション、エラー処理、フレームワークアダプタを配線するときに適用。ガードはシステム境界（CLI、設定、ネットワーク、外部 API）に集め、内部の型は信頼し、業務ロジックは純粋関数に置く。"
 disable-model-invocation: true
 ---
 
