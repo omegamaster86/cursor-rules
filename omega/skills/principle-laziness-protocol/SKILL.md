@@ -1,6 +1,6 @@
 ---
 name: principle-laziness-protocol
-description: "Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
+description: "リファクタ、diff サイズの評価、抽象・層・シグナルの引き回しを足したくなったときに適用。削除と、問題を解く最小の変更へ寄せる。"
 disable-model-invocation: true
 ---
 

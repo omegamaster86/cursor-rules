@@ -1,6 +1,6 @@
 ---
 name: principle-experience-first
-description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
+description: "プロダクト・UX・機能範囲のトレードオフが出たときに適用。実装の都合よりユーザーの喜びを選び、粗い機能を多く出すより、磨き込んだ機能を少なく出す。"
 disable-model-invocation: true
 ---
 

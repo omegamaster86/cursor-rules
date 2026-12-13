@@ -1,6 +1,6 @@
 ---
 name: principle-never-block-on-the-human
-description: "Apply when tempted to ask 'should I do X?' on reversible work."
+description: "可逆な作業で「X をやってよいか」と聞きたくなったときに適用。"
 disable-model-invocation: true
 ---
 

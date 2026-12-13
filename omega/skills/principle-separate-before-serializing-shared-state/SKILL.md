@@ -1,6 +1,6 @@
 ---
 name: principle-separate-before-serializing-shared-state
-description: "Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant."
+description: "並行するアクターが同じファイル・ブランチ・キー・状態オブジェクトへ書きうるときに適用。共有を先になくす。構造的な直列化は、書き手が1つであることが本当の不変条件のときだけ。"
 disable-model-invocation: true
 ---
 
