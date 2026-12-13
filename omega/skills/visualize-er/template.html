@@ -282,12 +282,6 @@
     }
     .story-sentence { font-size: 0.92rem; }
     .story-sentence + .story-sentence { margin-top: 4px; }
-    .story-keys {
-      margin-top: 6px;
-      color: var(--key);
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 0.78rem;
-    }
   </style>
 </head>
 <body>
@@ -583,19 +577,11 @@
     return flows.find((f) => f.id === flowState.id) || null;
   }
 
-  function keyPairText(rel) {
-    return (rel.keys || [])
-      .filter((k) => k && k.from && k.to)
-      .map((k) => `${rel.from}.${k.from} = ${rel.to}.${k.to}`)
-      .join(" · ");
-  }
-
   function renderStory(active) {
     const story = document.getElementById("story");
     const flow = activeFlow();
     let kicker = "";
     let sentences = [];
-    let keyLine = "";
 
     if (flow) {
       const steps = flow.steps;
@@ -606,7 +592,6 @@
         const rels = relationsBetween(prev, cur);
         if (rels.length) {
           sentences = rels.map(relationSentence);
-          keyLine = rels.map(keyPairText).filter(Boolean).join(" · ");
         } else {
           sentences = [`${labelOf(prev)} から ${labelOf(cur)} へ進む（この2つを直接つなぐ線はない）`];
         }
@@ -619,7 +604,6 @@
       kicker = labelOf(active);
       sentences = shown.map(relationSentence);
       if (rels.length > shown.length) sentences.push(`ほか ${rels.length - shown.length} 件`);
-      keyLine = shown.map(keyPairText).filter(Boolean).join(" · ");
     }
 
     if (!sentences.length) {
@@ -630,8 +614,7 @@
     story.classList.add("is-on");
     story.innerHTML = `
       <div class="story-kicker">${escapeHtml(kicker)}</div>
-      ${sentences.map((s) => `<div class="story-sentence">${escapeHtml(s)}</div>`).join("")}
-      ${keyLine ? `<div class="story-keys">${escapeHtml(keyLine)}</div>` : ""}`;
+      ${sentences.map((s) => `<div class="story-sentence">${escapeHtml(s)}</div>`).join("")}`;
   }
 
   function applyHighlight() {
@@ -854,4 +837,6 @@
   </script>
 </body>
 </html>
+
+
 
