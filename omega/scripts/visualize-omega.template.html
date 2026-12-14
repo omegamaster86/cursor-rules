@@ -73,16 +73,30 @@
       transition: border-color var(--transition), box-shadow var(--transition), opacity var(--transition), filter var(--transition);
     }
     .node .row-name {
+      display: flex; align-items: flex-start; gap: 6px;
       padding: 7px 10px; font-size: 0.75rem; font-weight: 600;
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       border-bottom: 1px solid var(--border); word-break: break-all;
+    }
+    .node .name-text { flex: 1; min-width: 0; }
+    .node .info {
+      flex: none; width: 18px; height: 18px; margin-top: 1px; padding: 0;
+      border-radius: 50%; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font: 700 0.68rem/16px ui-sans-serif, sans-serif; cursor: pointer;
+    }
+    .node .info:hover, .node .info:focus-visible { color: var(--text); border-color: var(--accent); outline: none; }
+    .node .row-blurb {
+      padding: 6px 10px 0; color: var(--muted); font-size: 0.68rem; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .node .row-meta { padding: 6px 10px; font-size: 0.72rem; color: var(--muted); display: flex; gap: 6px; align-items: center; }
     .badge { border-radius: 999px; padding: 1px 7px; border: 1px solid var(--border); font-size: 0.68rem; }
     .badge.auto { color: #79b8ff; border-color: #315a86; }
     .badge.explicit, .badge.user { color: #3fb950; border-color: #2e7d32; }
+    .badge.playbook { color: #e3b341; border-color: #9e6a03; }
     .node.invoke-explicit, .node.invoke-user { border-left: 3px solid #3fb950; }
     .node.invoke-auto { border-left: 3px solid #58a6ff; }
+    .node.invoke-playbook { border-left: 3px solid #e3b341; }
     .node.search-match { border-color: #d29922; }
     .node.dim { opacity: var(--dim-opacity); filter: grayscale(0.4); }
     .node.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--accent-glow); opacity: 1; filter: none; }
@@ -104,6 +118,22 @@
     .detail li { margin: 2px 0; }
     .detail .empty { color: var(--muted); font-size: 0.8rem; margin: 0; }
     .detail .file { color: var(--muted); font-size: 0.68rem; margin-top: 8px; word-break: break-all; }
+    .detail .label, .modal-panel h3 { margin: 10px 0 4px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; }
+    .modal[hidden] { display: none; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+    .modal-panel {
+      position: relative; width: min(560px, calc(100vw - 32px)); max-height: min(78vh, 720px);
+      overflow: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .modal-panel h2 { margin: 0 28px 6px 0; font-size: 1rem; font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+    .modal-panel .sub { color: var(--muted); font-size: 0.75rem; margin: 0 0 8px; }
+    .modal-panel p { margin: 0; font-size: 0.86rem; line-height: 1.55; white-space: pre-wrap; }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; border: 1px solid var(--border); background: transparent;
+      color: var(--text); border-radius: 6px; padding: 2px 8px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -117,6 +147,20 @@
     </div>
   </div>
   <aside class="detail" id="detail"></aside>
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close">閉じる</button>
+      <h2 id="modal-title"></h2>
+      <p class="sub" id="modal-sub"></p>
+      <h3>何をする</h3>
+      <p id="modal-what"></p>
+      <h3>起動</h3>
+      <p id="modal-invoke"></p>
+      <h3>使い方</h3>
+      <p id="modal-usage"></p>
+    </div>
+  </div>
   <script id="map-data">
     window.__MAP_DATA__ = __MAP_JSON__;
   </script>
@@ -124,7 +168,8 @@
 (function () {
   const data = window.__MAP_DATA__;
   const KIND_LABEL = { reads: "パス参照", slash: "名前参照", "same-name": "同名", contains: "包含", principle: "原則" };
-  const INVOKE = { auto: "自動", explicit: "/ で起動", user: "/ で起動" };
+  const INVOKE = { auto: "自動", explicit: "/ で起動", user: "/ で起動", playbook: "Forge 内" };
+  const KIND_NAME = { skill: "スキル", command: "コマンド", playbook: "プレイブック" };
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
   const relations = data.relations || [];
   const adj = new Map(data.nodes.map((n) => [n.id, new Set()]));
@@ -147,6 +192,7 @@
       '<span><i class="swatch" style="border-color:#bc8cff"></i>原則</span>' +
       '<span><span class="badge auto">自動</span> description が合うと読む</span>' +
       '<span><span class="badge user">/ で起動</span> /名前 で呼び出す（スキルもコマンドも）</span>' +
+      '<span><span class="badge playbook">Forge 内</span> /forge-mode が選ぶプレイブック</span>' +
     '</div>' +
     '<div class="toolbar">' +
       '<input type="search" id="search" placeholder="名前・説明で検索" autocomplete="off" />' +
@@ -154,7 +200,7 @@
       '<button type="button" id="zoom-out">－</button>' +
       '<button type="button" id="zoom-reset">100%</button>' +
       '<button type="button" id="clear-pin">固定解除</button>' +
-      '<span class="hint">ドラッグでパン · ホイールでズーム · クリックで固定 · Esc で解除</span>' +
+      '<span class="hint">スクロールでパン · ドラッグでもパン · ＋−でズーム · クリックで固定 · i で使い方 · Esc で解除</span>' +
     '</div>';
   header.querySelector("h1").textContent = meta.title || "skills と commands";
   header.querySelector(".desc").textContent = meta.description || "";
@@ -181,7 +227,23 @@
       el.dataset.id = n.id;
       const name = document.createElement("div");
       name.className = "row-name";
-      name.textContent = n.name;
+      const nameText = document.createElement("span");
+      nameText.className = "name-text";
+      nameText.textContent = n.name;
+      const info = document.createElement("button");
+      info.type = "button";
+      info.className = "info";
+      info.textContent = "i";
+      info.setAttribute("aria-label", n.name + " の使い方");
+      info.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openModal(n.id);
+      });
+      name.appendChild(nameText);
+      name.appendChild(info);
+      const blurb = document.createElement("div");
+      blurb.className = "row-blurb";
+      blurb.textContent = n.description || "";
       const metaRow = document.createElement("div");
       metaRow.className = "row-meta";
       const badge = document.createElement("span");
@@ -195,6 +257,7 @@
         metaRow.appendChild(iso);
       }
       el.appendChild(name);
+      if (n.description) el.appendChild(blurb);
       el.appendChild(metaRow);
       col.appendChild(el);
     });
@@ -266,9 +329,9 @@
 
   function linkName(id) {
     const n = nodes.get(id);
-    const other = (n.kind === "command" ? "skill:" : "command:") + n.name;
-    if (!nodes.has(other)) return n.name;
-    return n.name + (n.kind === "command" ? "（コマンド）" : "（スキル）");
+    const clash = ["skill", "command", "playbook"].some((k) => k !== n.kind && nodes.has(k + ":" + n.name));
+    if (!clash) return n.name;
+    return n.name + "（" + (KIND_NAME[n.kind] || n.kind) + "）";
   }
 
   function linksFor(id) {
@@ -297,12 +360,16 @@
     h2.textContent = n.name;
     const sub = document.createElement("div");
     sub.className = "sub";
-    const kind = n.kind === "command" ? "コマンド" : "スキル";
+    const kind = KIND_NAME[n.kind] || n.kind;
     sub.textContent = kind + " · " + (INVOKE[n.invocation] || n.invocation) + (pinnedId === id ? " · 固定中" : "");
+    const whatLabel = document.createElement("div");
+    whatLabel.className = "label";
+    whatLabel.textContent = "何をする";
     const desc = document.createElement("p");
     desc.textContent = n.description || "（説明なし）";
     box.appendChild(h2);
     box.appendChild(sub);
+    box.appendChild(whatLabel);
     box.appendChild(desc);
     const { out, inn } = linksFor(id);
     if (!out.length && !inn.length) {
@@ -372,8 +439,32 @@
     pinnedId = null;
     applyHighlight();
   });
+  const modal = document.getElementById("modal");
+  function openModal(id) {
+    const n = nodes.get(id);
+    if (!n) return;
+    document.getElementById("modal-title").textContent = n.name;
+    document.getElementById("modal-sub").textContent = (KIND_NAME[n.kind] || n.kind) + " · " + (INVOKE[n.invocation] || n.invocation);
+    document.getElementById("modal-what").textContent = n.description || "（説明なし）";
+    document.getElementById("modal-invoke").textContent = invokeSentence(n);
+    document.getElementById("modal-usage").textContent = n.usage || "使い方はファイルを見てください。";
+    modal.hidden = false;
+  }
+  function closeModal() {
+    modal.hidden = true;
+  }
+  function invokeSentence(n) {
+    if (n.invocation === "explicit" || n.invocation === "user") return "チャットに /" + n.name + " と書く。";
+    if (n.invocation === "playbook") return "/forge-mode の依頼内容で選ばれる。";
+    return "依頼が説明に合うと、エージェントが読む。";
+  }
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  document.getElementById("modal-backdrop").addEventListener("click", closeModal);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { pinnedId = null; applyHighlight(); }
+    if (e.key !== "Escape") return;
+    if (!modal.hidden) { closeModal(); return; }
+    pinnedId = null;
+    applyHighlight();
   });
   document.getElementById("search").addEventListener("input", (e) => {
     const q = e.target.value.trim().toLowerCase();
@@ -407,7 +498,11 @@
   document.getElementById("zoom-reset").addEventListener("click", () => { scale = 1; tx = 24; ty = 12; applyTransform(); });
   viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
-    zoomAt(e.deltaY < 0 ? 1.08 : 1 / 1.08, e.clientX, e.clientY);
+    if (e.ctrlKey) return;
+    const line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1;
+    tx -= e.deltaX * line;
+    ty -= e.deltaY * line;
+    applyTransform();
   }, { passive: false });
   let drag = null;
   viewport.addEventListener("pointerdown", (e) => {

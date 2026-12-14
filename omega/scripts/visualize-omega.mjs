@@ -61,10 +61,82 @@ function parseFrontmatter(text) {
 
 function plain(s) {
   return String(s || "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/\*\*/g, "")
     .replace(/`/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function firstSentence(s) {
+  const text = plain(s);
+  if (!text) return "";
+  const idx = text.search(/[。．]/);
+  if (idx >= 0 && idx < 220) return text.slice(0, idx + 1);
+  if (text.length <= 160) return text;
+  return text.slice(0, 160).replace(/\s+\S*$/, "") + "…";
+}
+
+function readable(s) {
+  return String(s || "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*/g, "")
+    .replace(/```[^\n]*\n([\s\S]*?)```/g, (_, code) => code.trim())
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function promptExample(body, name) {
+  const slash = new RegExp("/" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
+  for (const line of body.split("\n")) {
+    const t = line.trim();
+    if (!t || t.startsWith("#") || t.startsWith("|") || t.startsWith("-") || t.length > 180) continue;
+    if (slash.test(t)) return plain(t);
+  }
+  return "";
+}
+
+function skillUsage(name, explicit, body) {
+  const how = explicit
+    ? `チャットに /${name} と書いて呼び出します。`
+    : "チャットの依頼が説明に合うと、エージェントがこのファイルを読んでから動きます。";
+  const example = promptExample(body, name);
+  return example ? `${how}\n\n例: ${example}` : how;
+}
+
+function commandUsage(name, body) {
+  const text = readable(body);
+  if (!text) return `チャットに /${name} と書いて実行します。`;
+  return text.length > 3500 ? text.slice(0, 3500).replace(/\s+\S*$/, "") + "…" : text;
+}
+
+const PLAYBOOK_USAGE =
+  "/forge-mode にやりたいことを書くと、内容が合うプレイブックが選ばれます。この名前を / のあとに付けても起動しません。";
+
+function playbookBlurbs(text) {
+  const map = new Map();
+  const parts = String(text || "").split(/^## Playbooks\s*$/m);
+  if (parts.length < 2) return map;
+  const section = parts[1].split(/^## /m)[0];
+  for (const line of section.split("\n")) {
+    const m = line.match(/^- \*\*([^*]+)\.\*\*\s*(.*)$/);
+    if (!m) continue;
+    const file = m[2].match(/playbooks\/([a-z0-9-]+)\.md/);
+    const key = file
+      ? file[1]
+      : m[1].trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let blurb = plain(m[2])
+      .replace(/ファイル:\s*playbooks\/[a-z0-9-]+\.md。?/g, "")
+      .replace(/（図は[^）]*）/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (blurb && !/[。．…]$/.test(blurb)) blurb += "。";
+    if (key && blurb) map.set(key, blurb);
+  }
+  return map;
 }
 
 function firstParagraph(body) {
@@ -101,8 +173,9 @@ const skills = skillFiles.map((file) => {
     name,
     rel,
     fileRel: path.relative(root, file).split(path.sep).join("/"),
-    description: plain(fm.description || firstParagraph(body)),
+    description: firstSentence(fm.summary || fm.description || firstParagraph(body)),
     invocation: explicit ? "explicit" : "auto",
+    usage: skillUsage(name, explicit, body),
     text,
   };
 });
@@ -124,19 +197,52 @@ const commands = commandFiles.map((file) => {
     name,
     rel: path.basename(file, ".md"),
     fileRel: path.relative(root, file).split(path.sep).join("/"),
-    description: plain(fm.description || firstParagraph(body)),
+    description: firstSentence(fm.summary || fm.description || firstParagraph(body)),
     invocation: "user",
+    usage: commandUsage(name, body),
     text,
   };
 });
 
-const nodes = [...skills, ...commands].map((n) => ({
+const playbookFiles = walk(path.join(root, "skills")).filter(
+  (p) => p.split(path.sep).includes("playbooks") && p.endsWith(".md"),
+);
+const forgeSkill = skills.find((s) => s.name === "forge-mode");
+const blurbs = playbookBlurbs(forgeSkill ? forgeSkill.text : "");
+const playbooks = playbookFiles.map((file) => {
+  const text = fs.readFileSync(file, "utf8");
+  const relFromSkills = path.relative(path.join(root, "skills"), file).split(path.sep).join("/");
+  const name = path.basename(file, ".md");
+  const ownerRel = relFromSkills.split("/playbooks/")[0];
+  return {
+    kind: "playbook",
+    name,
+    rel: relFromSkills.replace(/\.md$/, ""),
+    ownerRel,
+    fileRel: path.relative(root, file).split(path.sep).join("/"),
+    description: blurbs.get(name) || firstSentence(firstParagraph(text)),
+    invocation: "playbook",
+    usage: PLAYBOOK_USAGE,
+    text,
+  };
+});
+
+const playbookNameCount = new Map();
+for (const p of playbooks) playbookNameCount.set(p.name, (playbookNameCount.get(p.name) || 0) + 1);
+const playbookDupes = [...playbookNameCount.entries()].filter(([, n]) => n > 1);
+if (playbookDupes.length) {
+  console.error("duplicate playbook names", playbookDupes);
+  process.exit(1);
+}
+
+const nodes = [...skills, ...commands, ...playbooks].map((n) => ({
   ...n,
   id: `${n.kind}:${n.name}`,
 }));
 
 const bySkillRel = new Map(nodes.filter((n) => n.kind === "skill").map((n) => [n.rel, n]));
 const byName = new Map(nodes.map((n) => [`${n.kind}:${n.name}`, n]));
+const playbookByFile = new Map(nodes.filter((n) => n.kind === "playbook").map((n) => [n.fileRel, n]));
 const skillByName = new Map(nodes.filter((n) => n.kind === "skill").map((n) => [n.name, n]));
 const commandByName = new Map(nodes.filter((n) => n.kind === "command").map((n) => [n.name, n]));
 const knownNames = new Set([...skillByName.keys(), ...commandByName.keys()]);
@@ -200,6 +306,7 @@ const WRITING = new Set([
 
 function domainOf(node) {
   if (node.kind === "command") return "commands";
+  if (node.kind === "playbook") return "playbooks";
   if (node.name.startsWith("principle-")) return "principles";
   if (node.rel === "product-design" || node.rel.startsWith("product-design/")) return "design";
   if (FORGE.has(node.name)) return "forge";
@@ -212,6 +319,7 @@ function domainOf(node) {
 const domains = [
   { id: "commands", label: "コマンド" },
   { id: "forge", label: "Forge" },
+  { id: "playbooks", label: "プレイブック" },
   { id: "principles", label: "原則" },
   { id: "design", label: "プロダクト設計" },
   { id: "review", label: "レビュー" },
@@ -255,6 +363,15 @@ for (const node of nodes) {
     if (target) addEdge(node.id, target.id, "reads");
   }
 
+  const playbookRe = /playbooks\/([a-z0-9-]+)\.md/g;
+  while ((m = playbookRe.exec(text))) {
+    const fileRel = node.fileRel.includes("/playbooks/")
+      ? node.fileRel.replace(/\/playbooks\/[^/]+\.md$/, `/playbooks/${m[1]}.md`)
+      : `${path.posix.dirname(node.fileRel)}/playbooks/${m[1]}.md`;
+    const target = playbookByFile.get(fileRel);
+    if (target) addEdge(node.id, target.id, "reads");
+  }
+
   const slashRe = /(?<![A-Za-z0-9_/])\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\b(?!\/)/g;
   while ((m = slashRe.exec(text))) {
     const token = m[1];
@@ -282,6 +399,11 @@ for (const skill of nodes.filter((n) => n.kind === "skill")) {
   if (parent) addEdge(parent.id, skill.id, "contains");
 }
 
+for (const playbook of nodes.filter((n) => n.kind === "playbook")) {
+  const parent = bySkillRel.get(playbook.ownerRel);
+  if (parent) addEdge(parent.id, playbook.id, "contains");
+}
+
 for (const cmd of nodes.filter((n) => n.kind === "command")) {
   const skill = skillByName.get(cmd.name);
   if (skill) addEdge(cmd.id, skill.id, "same-name");
@@ -306,7 +428,7 @@ const data = {
   meta: {
     title: "skills と commands",
     description:
-      ".cursor/skills と .cursor/commands を種類ごとの列に並べた図。ホバー（クリックで固定）すると、そのノードと直接つながる相手だけが残る。スキルの「自動」は description が依頼に合うとエージェントが SKILL.md を読む。「/ で起動」は disable-model-invocation: true のスキルと .cursor/commands のコマンドで、どちらも /名前 で呼び出す。線はファイル内のパス参照、/名前、同名のコマンドとスキル、フォルダの包含、principle-<title> の原則参照だけ。",
+      ".cursor/skills、.cursor/commands、forge-mode の playbooks を種類ごとの列に並べた図。ホバー（クリックで固定）すると、そのノードと直接つながる相手だけが残る。スキルの「自動」は description が依頼に合うとエージェントが SKILL.md を読む。「/ で起動」は disable-model-invocation: true のスキルと .cursor/commands のコマンドで、どちらも /名前 で呼び出す。「Forge 内」は /forge-mode が依頼に合わせて選ぶプレイブック。線はファイル内のパス参照、/名前、同名のコマンドとスキル、フォルダの包含、principle-<title> の原則参照だけ。",
     generatedAt: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }),
     source: "cursor-rules/omega",
   },
@@ -317,6 +439,7 @@ const data = {
     kind: n.kind,
     domainId: domainOf(n),
     description: n.description,
+    usage: n.usage || "",
     invocation: n.invocation,
     file: n.fileRel,
   })),
