@@ -313,7 +313,6 @@
       "id": "SupplierMaster",
       "physicalName": "SupplierMaster",
       "labelJa": "仕入先マスター",
-      "count": 312,
       "domainId": "procurement",
       "keys": [{ "name": "SupplierId", "role": "pk" }]
     },
@@ -321,7 +320,6 @@
       "id": "PurchaseOrder",
       "physicalName": "PurchaseOrder",
       "labelJa": "発注ヘッダー",
-      "count": 8842,
       "domainId": "procurement",
       "keys": [
         { "name": "PurchaseOrderId", "role": "pk" },
@@ -332,7 +330,6 @@
       "id": "PurchaseOrderLine",
       "physicalName": "PurchaseOrderLine",
       "labelJa": "発注明細",
-      "count": 42190,
       "domainId": "procurement",
       "keys": [
         { "name": "PurchaseOrderId", "role": "fk" },
@@ -343,7 +340,6 @@
       "id": "Receipt",
       "physicalName": "Receipt",
       "labelJa": "入荷ヘッダー",
-      "count": 7901,
       "domainId": "procurement",
       "keys": [
         { "name": "ReceiptId", "role": "pk" },
@@ -354,7 +350,6 @@
       "id": "ReceiptLine",
       "physicalName": "ReceiptLine",
       "labelJa": "入荷明細",
-      "count": 38444,
       "domainId": "procurement",
       "keys": [
         { "name": "ReceiptId", "role": "fk" },
@@ -365,7 +360,6 @@
       "id": "ProductMaster",
       "physicalName": "ProductMaster",
       "labelJa": "商品マスター",
-      "count": 14051,
       "domainId": "product",
       "keys": [
         { "name": "ProductId", "role": "pk" },
@@ -376,7 +370,6 @@
       "id": "ProductCategory",
       "physicalName": "ProductCategory",
       "labelJa": "商品カテゴリ",
-      "count": 128,
       "domainId": "product",
       "keys": [{ "name": "CategoryId", "role": "pk" }]
     },
@@ -384,7 +377,6 @@
       "id": "StockBalance",
       "physicalName": "StockBalance",
       "labelJa": "在庫残高",
-      "count": 22018,
       "domainId": "product",
       "keys": [{ "name": "ProductId", "role": "fk" }]
     },
@@ -392,7 +384,6 @@
       "id": "RepairOrder",
       "physicalName": "RepairOrder",
       "labelJa": "修理受付",
-      "count": 15670,
       "domainId": "repair",
       "keys": [
         { "name": "RepairOrderId", "role": "pk" },
@@ -404,7 +395,6 @@
       "id": "RepairReport",
       "physicalName": "RepairReport",
       "labelJa": "修理報告書",
-      "count": 14802,
       "domainId": "repair",
       "keys": [{ "name": "RepairOrderId", "role": "fk" }]
     },
@@ -412,7 +402,6 @@
       "id": "WarrantyClaim",
       "physicalName": "WarrantyClaim",
       "labelJa": "保証申請",
-      "count": 2094,
       "domainId": "repair",
       "keys": [{ "name": "RepairOrderId", "role": "fk" }]
     },
@@ -420,7 +409,6 @@
       "id": "CustomerMaster",
       "physicalName": "CustomerMaster",
       "labelJa": "顧客マスター",
-      "count": 98234,
       "domainId": "customer",
       "keys": [{ "name": "CustomerId", "role": "pk" }]
     },
@@ -428,7 +416,6 @@
       "id": "CustomerContact",
       "physicalName": "CustomerContact",
       "labelJa": "顧客連絡先",
-      "count": 120441,
       "domainId": "customer",
       "keys": [{ "name": "CustomerId", "role": "fk" }]
     },
@@ -436,7 +423,6 @@
       "id": "Invoice",
       "physicalName": "Invoice",
       "labelJa": "請求ヘッダー",
-      "count": 45120,
       "domainId": "customer",
       "keys": [
         { "name": "InvoiceId", "role": "pk" },
@@ -447,7 +433,6 @@
       "id": "InvoiceLine",
       "physicalName": "InvoiceLine",
       "labelJa": "請求明細",
-      "count": 198330,
       "domainId": "customer",
       "keys": [
         { "name": "InvoiceId", "role": "fk" },
