@@ -1,6 +1,6 @@
 ---
 name: principle-sequence-verifiable-units
-description: "Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer."
+description: "複数ステップの作業（一括修正、マイグレーション、同種の編集の連続）と、コミット・PR の積み方に適用。各単位が検証可能な状態で終わるよう小さく分け、次に進む前に確認し、レビュアーに順序そのものが証明になるよう届ける。"
 disable-model-invocation: true
 ---
 
