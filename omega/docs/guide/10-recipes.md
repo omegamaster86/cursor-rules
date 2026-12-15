@@ -28,7 +28,7 @@
 | やりがち | 代わりに |
 |----------|----------|
 | 方向が空のまま `/forge-mode` | `/plan-interview` |
-| 「テスト書いた」で完了 | `/verify-done` |
+| 「テスト書いた」で完了 | `/verify-change`（最後は `/verify-done`） |
 | 組み込み babysit に PR 監視 | **babysit** プレイブック |
 | 親が 3 設計案を 1 応答で書く | multi-agent-candidates で 3 Task |
 | orchestrate で自分がコードを書く | brief と drain のみ |

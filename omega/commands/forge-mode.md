@@ -40,7 +40,8 @@ Intent gate が `blocked` のときは本節を走らせない（Align では検
 |------|----------|
 | 変更の影響範囲 | `blast-radius` スキル |
 | モデル設定 | `.cursor/rules/forge-models.mdc`（Task の正本。ロール行なしは親チャットモデル — `skills/forge-mode/references/task-model-resolution.md`） |
-| PJ にユーザー操作の証明レシピが無い | `/.cursor/commands/create-verification-skill.md` |
+| 今回の変更の動作証明を一括で（PR 前） | `/.cursor/skills/verify-change/SKILL.md`（最後に `verify-done`） |
+| PJ にユーザー操作の証明レシピが無い | `/.cursor/commands/create-verification-skill.md`（`verify-change` がこの経路を選んだとき） |
 | verify スキルの map が古い | `/.cursor/commands/maintain-verification-skill.md` |
 | 長時間 run・離席後レビューの決定証跡 | `decision-log` スキル |
 | 設計の「なぜ」（履歴・トレードオフ） | `why` スキル |

@@ -275,6 +275,7 @@ const REVIEW = new Set([
   "tdd",
 ]);
 const VERIFY = new Set([
+  "verify-change",
   "create-verification-skill",
   "maintain-verification-skill",
   "create-formal-verification-skill",
