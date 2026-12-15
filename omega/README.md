@@ -249,8 +249,8 @@ Dashboard または Agents Window から環境を再 Build する。
 | リファクタ・削減チェック | `/refactor-check` |
 | エージェント向け散文の削減 | `/no-prose` |
 | コード仕上げ（挙動不変） | **`code-simplifier`** スキル |
-| 完了前検証 | `/verify-done` |
-| PJ の動作確認レシピ | `/create-verification-skill`（初回） / `/maintain-verification-skill`（更新） |
+| 完了前検証 | `/verify-change`（入口。最後は `/verify-done`） |
+| PJ の動作確認レシピ | `/verify-change` が必要なら `/create-verification-skill` または `/maintain-verification-skill` を実行する |
 | PR レビュー | `/agent-review` |
 | セキュリティ監査（明示依頼） | `/code-security` |
 | モデル設定 | `rules/forge-models.mdc` を編集 |
@@ -258,7 +258,7 @@ Dashboard または Agents Window から環境を再 Build する。
 ## モードの関係
 
 - **通常モード**: `global.mdc` が適用。タスク分析・実行結果報告フォーマットあり。
-- **forge-mode**: `/forge-mode` コマンド起動時、`commands/forge-mode.md` と `skills/forge-mode/`（原則は `skills/principle-*/`（24 本））が `global.mdc` より優先。起動直後に **Intent gate**（Align vs Ship）。`blocked` ならプレイブックに入らず `/plan-interview` へ。原則24本 + プレイブック + 検証重視。完了前検証は **`/verify-done`** が正本。ユーザー操作の証明レシピは **`/create-verification-skill`**。検証・層配線は genai ドメインスキル、リファクタ調査は `/refactor-check` が正本。
+- **forge-mode**: `/forge-mode` コマンド起動時、`commands/forge-mode.md` と `skills/forge-mode/`（原則は `skills/principle-*/`（24 本））が `global.mdc` より優先。起動直後に **Intent gate**（Align vs Ship）。`blocked` ならプレイブックに入らず `/plan-interview` へ。原則24本 + プレイブック + 検証重視。完了前検証の入口は **`/verify-change`**。判定の正本は **`/verify-done`**。ユーザー操作の証明レシピは、その入口が **`/create-verification-skill`** または **`/maintain-verification-skill`** を実行する。検証・層配線は genai ドメインスキル、リファクタ調査は `/refactor-check` が正本。
 
 コマンド（入口）とスキル（原則・プレイブック本体）はどちらも **forge-mode** という名前で統一しています。
 

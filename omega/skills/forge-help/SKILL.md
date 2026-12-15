@@ -71,7 +71,8 @@ disable-model-invocation: true
 | 争点のある diff のレビュー | **`/agent-review`**（skill） |
 | ローカルテスト先行のバグ修正 | [`/tdd`](../tdd/SKILL.md) |
 | TS/React/Supabase の書き方 | [`/web-coding-standards`](../web-coding-standards/SKILL.md) |
-| 動作証明レシピの生成 | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
+| 今回の変更が動くことの証明 | [`/verify-change`](../verify-change/SKILL.md)（最後は `/verify-done`） |
+| 動作証明レシピの生成 | [`/create-verification-skill`](../create-verification-skill/SKILL.md)（`/verify-change` が必要なら実行する） |
 | perf 数字の vet | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | セキュリティ監査・パッチ提案（明示依頼） | [`/code-security`](../code-security/SKILL.md) |
 | 文体の推敲（AI tell 除去） | [`/unslop`](../unslop/SKILL.md) |

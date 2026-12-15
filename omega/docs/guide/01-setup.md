@@ -33,12 +33,6 @@ Cursor では `/sync-omega`（[commands/sync-omega.md](../../commands/sync-omega
 
 ## 動作確認レシピ（任意）
 
-アプリをユーザー操作で証明する `verify-<app>` が無い場合:
-
-```text
-/create-verification-skill
-```
-
-完了ゲートは常に `/verify-done`。
+今回の変更を証明する入口は `/verify-change`。ユーザー操作の `verify-<app>` が必要なら、その skill が作成または保守を実行する。完了ゲートは常に `/verify-done`。
 
 次: [Align と Ship](./02-align-and-forge.md)
