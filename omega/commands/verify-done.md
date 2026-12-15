@@ -125,5 +125,6 @@ PJ にテストがある場合の参照（任意）:
 
 - 哲学: `principle-prove-it-works/SKILL.md`
 - 単位ごとの積み方: `principle-sequence-verifiable-units/SKILL.md`
-- ユーザー操作レシピの生成 / メンテ: `commands/create-verification-skill.md`、`commands/maintain-verification-skill.md`
+- 入口: `skills/verify-change/SKILL.md`（`/verify-change`）。操作経路の作成・保守・Drive のあと、本コマンドで判定する
+- ユーザー操作レシピの生成 / メンテ: `skills/create-verification-skill/SKILL.md`、`skills/maintain-verification-skill/SKILL.md`
 - forge-mode 入口: `commands/forge-mode.md`

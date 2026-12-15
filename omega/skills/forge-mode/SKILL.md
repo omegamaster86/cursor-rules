@@ -27,6 +27,7 @@ forge-mode から他スキル・コマンドへ委譲するときの参照。
 | リファクタ・削減・簡素化（ユーザー指示時） | `/.cursor/commands/refactor-check.md` |
 | 挙動固定のまま直近 diff の仕上げ編集 | **`code-simplifier`** スキル（`/.cursor/skills/code-simplifier/SKILL.md`） |
 | 完了宣言前の検証（forge-mode ゲート） | `/.cursor/commands/verify-done.md` |
+| 今回の変更の動作証明を一括で（PR 前） | **verify-change**（`/.cursor/skills/verify-change/SKILL.md`）。最後に verify-done を実行する。差分レビューは `/agent-review` |
 | 長時間・離席後レビュー・ループ実行の決定証跡 | **`decision-log`** スキル（Notion。TSV / show-me-your-work は使わない） |
 | 設計・経緯の「なぜ」（動機・トレードオフ・履歴） | **`why`** スキル（how はランタイム・構造） |
 | 争点のある設計の並列案 | **`multi-agent-candidates`** スキル（`/architect` からも） |

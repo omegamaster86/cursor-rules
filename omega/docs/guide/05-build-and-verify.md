@@ -13,9 +13,9 @@
 
 ## 完了ゲート
 
-**`/verify-done`** が正本。コンパイルや「テスト追加した」だけでは完了にしない。
+入口は **`/verify-change`**。操作経路があるときだけ `verify-*` の作成・保守・Drive を先に行い、最後は **`/verify-done`**。コンパイルや「テスト追加した」だけでは完了にしない。
 
-PJ に `verify-*` があるときは feature map に沿って drive する。無ければ `/create-verification-skill`。
+差分のレビューは `/agent-review`。この入口では開かない。
 
 ## TDD
 
