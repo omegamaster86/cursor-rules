@@ -1,6 +1,6 @@
 ---
 name: principle-guard-the-context-window
-description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
+description: "コンテキストが埋まりつつあるとき（大きな出力、長いファイル、繰り返しの読み、fan-out の計画）に適用。分量はサブエージェントへ回し、メインスレッドには要約を残し、生のペイロードは残さない。"
 disable-model-invocation: true
 ---
 
