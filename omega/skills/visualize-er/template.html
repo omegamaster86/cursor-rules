@@ -13,6 +13,8 @@
       --border: #30363d;
       --accent: #58a6ff;
       --accent-glow: rgba(88, 166, 255, 0.45);
+      --key: #f0c14a;
+      --key-glow: rgba(240, 193, 74, 0.45);
       --dim-opacity: 0.22;
       --node-bg: #21262d;
       --transition: 0.28s ease;
@@ -58,6 +60,13 @@
     }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend svg { flex-shrink: 0; }
+    .legend .swatch-key {
+      width: 28px;
+      height: 12px;
+      border-radius: 2px;
+      background: rgba(240, 193, 74, 0.22);
+      box-shadow: inset 0 0 0 1px var(--key);
+    }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -65,15 +74,16 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .toolbar input[type="search"] {
+    .toolbar input[type="search"],
+    .toolbar select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 6px 10px;
       border-radius: 6px;
-      min-width: 200px;
       font-size: 0.85rem;
     }
+    .toolbar input[type="search"] { min-width: 200px; }
     .toolbar button {
       background: var(--node-bg);
       border: 1px solid var(--border);
@@ -85,6 +95,10 @@
       transition: border-color var(--transition), color var(--transition);
     }
     .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .toolbar button.is-playing {
+      border-color: var(--key);
+      color: var(--key);
+    }
     .hint { font-size: 0.72rem; color: var(--muted); }
     .viewport {
       position: relative;
@@ -101,7 +115,7 @@
       transform-origin: 0 0;
       will-change: transform;
     }
-  .edges-svg {
+    .edges-svg {
       position: absolute;
       left: 0;
       top: 0;
@@ -125,6 +139,18 @@
     .cardinality { transition: stroke var(--transition), opacity var(--transition); }
     .cardinality line, .cardinality path { stroke: #6b7280; stroke-width: 1.5; fill: none; }
     .cardinality.inferred line, .cardinality.inferred path { stroke-dasharray: 4 3; }
+    .edge-group.flowing .edge-line {
+      stroke: var(--key);
+      stroke-width: 2.5;
+      stroke-dasharray: 8 6;
+      filter: drop-shadow(0 0 4px var(--key-glow));
+      opacity: 1;
+      animation: flow-dash 0.7s linear infinite;
+    }
+    @keyframes flow-dash { to { stroke-dashoffset: -28; } }
+    @media (prefers-reduced-motion: reduce) {
+      .edge-group.flowing .edge-line { animation: none; }
+    }
     .columns {
       display: flex;
       align-items: flex-start;
@@ -137,8 +163,8 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      min-width: 200px;
-      max-width: 240px;
+      min-width: 210px;
+      max-width: 260px;
     }
     .domain-title {
       text-align: center;
@@ -175,6 +201,29 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+    .table-node .row-keys { border-top: 1px solid var(--border); }
+    .key-row {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      padding: 3px 12px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      word-break: break-all;
+      transition: color var(--transition), background var(--transition);
+    }
+    .key-row:last-child { padding-bottom: 6px; }
+    .key-role {
+      flex: none;
+      font-size: 0.62rem;
+      min-width: 2.4em;
+    }
+    .key-row.hot {
+      color: var(--key);
+      background: rgba(240, 193, 74, 0.16);
+    }
+    .key-row.hot .key-role { color: var(--key); }
     .table-node.search-match { border-color: #d29922; }
     .table-node.dim {
       opacity: var(--dim-opacity);
@@ -211,6 +260,28 @@
       color: #d29922;
       margin-left: 4px;
     }
+    .story {
+      display: none;
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 5;
+      max-width: min(720px, calc(100% - 32px));
+      background: rgba(26, 34, 45, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      pointer-events: none;
+      line-height: 1.45;
+    }
+    .story.is-on { display: block; }
+    .story-kicker {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .story-sentence { font-size: 0.92rem; }
+    .story-sentence + .story-sentence { margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -221,44 +292,21 @@
         <svg class="edges-svg" id="edges"></svg>
         <div class="columns" id="columns"></div>
       </div>
+      <div class="story" id="story"></div>
     </div>
   </div>
-  <script type="application/json" id="er-data">__ER_JSON__</script>
+  <script id="er-data">
+    window.__ER_DATA__ = __ER_JSON__;
+  </script>
   <script>
 (function () {
-  const raw = document.getElementById("er-data").textContent.trim();
-  let data;
-  try {
-    data = JSON.parse(raw);
-  } catch (e) {
-    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータのJSONが不正です: " + e.message + "</pre>";
+  const data = window.__ER_DATA__;
+  if (!data || !Array.isArray(data.tables)) {
+    document.body.innerHTML = "<pre style='color:#f85149;padding:2rem'>ERデータが読み込めません</pre>";
     return;
   }
 
-  const fmtCount = (n) => (n == null ? "—" : Number(n).toLocaleString("ja-JP") + "件");
-
-  function buildHeader() {
-    const h = document.getElementById("header");
-    const meta = data.meta || {};
-    h.innerHTML = `
-      <h1>${escapeHtml(meta.title || "全体ER図")}</h1>
-      <p class="desc">${escapeHtml(meta.description || "")}</p>
-      <div class="legend">
-        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="#58a6ff" stroke-width="2"/></svg> 関連（ホバー／選択）</span>
-        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="6 4"/></svg> 推測リレーション</span>
-        <span><svg width="18" height="14"><line x1="9" y1="2" x2="9" y2="12" stroke="#6b7280" stroke-width="2"/><line x1="4" y1="7" x2="14" y2="7" stroke="#6b7280" stroke-width="2"/></svg> 1（必須）</span>
-        <span><svg width="18" height="14"><circle cx="5" cy="7" r="3" fill="none" stroke="#6b7280"/><line x1="10" y1="7" x2="16" y2="7" stroke="#6b7280"/></svg> 0..1</span>
-        <span><svg width="22" height="14"><path d="M2 7 L8 4 L8 10 Z M8 7 L14 4 M8 7 L14 10" fill="none" stroke="#6b7280" stroke-width="1.2"/></svg> 多</span>
-      </div>
-      <div class="toolbar">
-        <input type="search" id="search" placeholder="テーブル名で検索…" autocomplete="off" />
-        <button type="button" id="zoom-in">＋</button>
-        <button type="button" id="zoom-out">－</button>
-        <button type="button" id="zoom-reset">100%</button>
-        <button type="button" id="clear-pin">固定解除</button>
-        <span class="hint">ドラッグでパン · ホイールでズーム · クリックでハイライト固定</span>
-      </div>`;
-  }
+  const STEP_MS = 1400;
 
   function escapeHtml(s) {
     return String(s)
@@ -271,6 +319,7 @@
   const tableById = new Map(data.tables.map((t) => [t.id, t]));
   const domains = data.domains || [];
   const relations = data.relations || [];
+  const flows = Array.isArray(data.flows) ? data.flows.filter((f) => f && Array.isArray(f.steps) && f.steps.length) : [];
   const adj = new Map();
   data.tables.forEach((t) => adj.set(t.id, new Set()));
   relations.forEach((r) => {
@@ -286,6 +335,78 @@
 
   let pinnedId = null;
   let hoverId = null;
+  let flowState = null;
+
+  function labelOf(id) {
+    const t = tableById.get(id);
+    return t ? (t.labelJa || t.physicalName) : id;
+  }
+
+  function cardPhrase(card) {
+    if (card === "many") return "何件でもある";
+    if (card === "zeroOrOne") return "無くても1件まで";
+    return "1件";
+  }
+
+  function relationSentence(rel) {
+    if (rel.sentence) return rel.sentence;
+    return `${labelOf(rel.to)}1件に対して、${labelOf(rel.from)}は${cardPhrase(rel.fromCardinality)}`;
+  }
+
+  function relationsBetween(a, b) {
+    return relations.filter((r) => (r.from === a && r.to === b) || (r.from === b && r.to === a));
+  }
+
+  function keysForTable(id) {
+    const map = new Map();
+    const own = tableById.get(id);
+    (own && own.keys ? own.keys : []).forEach((k) => {
+      if (k && k.name) map.set(k.name, k.role || "");
+    });
+    relations.forEach((r) => {
+      (r.keys || []).forEach((k) => {
+        if (r.from === id && k.from && !map.has(k.from)) map.set(k.from, "fk");
+        if (r.to === id && k.to && !map.has(k.to)) map.set(k.to, "pk");
+      });
+    });
+    return [...map.entries()].map(([name, role]) => ({ name, role }));
+  }
+
+  function roleLabel(role) {
+    if (role === "pk") return "主";
+    if (role === "fk") return "つなぎ";
+    return "";
+  }
+
+  function buildHeader() {
+    const h = document.getElementById("header");
+    const meta = data.meta || {};
+    const flowControls = flows.length
+      ? `<select id="flow-select" aria-label="業務の流れ">${flows
+          .map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.label || f.id)}</option>`)
+          .join("")}</select><button type="button" id="flow-play">再生</button>`
+      : "";
+    h.innerHTML = `
+      <h1>${escapeHtml(meta.title || "全体ER図")}</h1>
+      <p class="desc">${escapeHtml(meta.description || "")}</p>
+      <div class="legend">
+        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="#58a6ff" stroke-width="2"/></svg> 関連（ホバー／選択）</span>
+        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="6 4"/></svg> 推測リレーション</span>
+        <span><i class="swatch-key"></i> 同じ番号でつながる列</span>
+        <span><svg width="18" height="14"><line x1="9" y1="2" x2="9" y2="12" stroke="#6b7280" stroke-width="2"/><line x1="4" y1="7" x2="14" y2="7" stroke="#6b7280" stroke-width="2"/></svg> 1（必須）</span>
+        <span><svg width="18" height="14"><circle cx="5" cy="7" r="3" fill="none" stroke="#6b7280"/><line x1="10" y1="7" x2="16" y2="7" stroke="#6b7280"/></svg> 0..1</span>
+        <span><svg width="22" height="14"><path d="M2 7 L8 4 L8 10 Z M8 7 L14 4 M8 7 L14 10" fill="none" stroke="#6b7280" stroke-width="1.2"/></svg> 多</span>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="テーブル名で検索…" autocomplete="off" />
+        ${flowControls}
+        <button type="button" id="zoom-in">＋</button>
+        <button type="button" id="zoom-out">－</button>
+        <button type="button" id="zoom-reset">100%</button>
+        <button type="button" id="clear-pin">固定解除</button>
+        <span class="hint">ホイールで移動 · ＋−でズーム · クリックでハイライト固定 · 再生で1件の流れ</span>
+      </div>`;
+  }
 
   buildHeader();
   renderColumns();
@@ -317,9 +438,20 @@
         el.className = "table-node";
         el.dataset.tableId = t.id;
         const isolated = relations.length && !connectedIds.has(t.id);
+        const keys = keysForTable(t.id);
+        const keyHtml = keys.length
+          ? `<div class="row-keys">${keys
+              .map((k) => {
+                const role = roleLabel(k.role);
+                return `<div class="key-row" data-key="${escapeHtml(k.name)}">${
+                  role ? `<span class="key-role">${escapeHtml(role)}</span>` : ""
+                }<span>${escapeHtml(k.name)}</span></div>`;
+              })
+              .join("")}</div>`
+          : "";
         el.innerHTML = `
           <div class="row-phys">${escapeHtml(t.physicalName)}${isolated ? '<span class="isolated-badge">孤立</span>' : ""}</div>
-          <div class="row-ja">${escapeHtml(t.labelJa)} ${fmtCount(t.count)}</div>`;
+          <div class="row-ja">${escapeHtml(t.labelJa)}</div>${keyHtml}`;
         col.appendChild(el);
       });
       cols.appendChild(col);
@@ -397,8 +529,8 @@
     svg.innerHTML = "";
 
     relations.forEach((rel, idx) => {
-      const fromEl = document.querySelector(`[data-table-id="${rel.from}"]`);
-      const toEl = document.querySelector(`[data-table-id="${rel.to}"]`);
+      const fromEl = document.querySelector(`[data-table-id="${CSS.escape(rel.from)}"]`);
+      const toEl = document.querySelector(`[data-table-id="${CSS.escape(rel.to)}"]`);
       if (!fromEl || !toEl) return;
 
       const cFrom = nodeCenter(fromEl);
@@ -437,17 +569,76 @@
       g.appendChild(cardTo);
       svg.appendChild(g);
     });
+    applyHighlight();
   }
 
-  function applyHighlight(focusId) {
-    const active = focusId || pinnedId || hoverId;
+  function activeFlow() {
+    if (!flowState) return null;
+    return flows.find((f) => f.id === flowState.id) || null;
+  }
+
+  function renderStory(active) {
+    const story = document.getElementById("story");
+    const flow = activeFlow();
+    let kicker = "";
+    let sentences = [];
+
+    if (flow) {
+      const steps = flow.steps;
+      const cur = steps[flowState.index];
+      const prev = flowState.index > 0 ? steps[flowState.index - 1] : null;
+      kicker = `${flow.label || flow.id} · ${flowState.index + 1}/${steps.length} · ${labelOf(cur)}`;
+      if (prev) {
+        const rels = relationsBetween(prev, cur);
+        if (rels.length) {
+          sentences = rels.map(relationSentence);
+        } else {
+          sentences = [`${labelOf(prev)} から ${labelOf(cur)} へ進む（この2つを直接つなぐ線はない）`];
+        }
+      } else {
+        sentences = [`${labelOf(cur)} から始まる`];
+      }
+    } else if (active) {
+      const rels = relations.filter((r) => r.from === active || r.to === active);
+      const shown = rels.slice(0, 4);
+      kicker = labelOf(active);
+      sentences = shown.map(relationSentence);
+      if (rels.length > shown.length) sentences.push(`ほか ${rels.length - shown.length} 件`);
+    }
+
+    if (!sentences.length) {
+      story.classList.remove("is-on");
+      story.innerHTML = "";
+      return;
+    }
+    story.classList.add("is-on");
+    story.innerHTML = `
+      <div class="story-kicker">${escapeHtml(kicker)}</div>
+      ${sentences.map((s) => `<div class="story-sentence">${escapeHtml(s)}</div>`).join("")}`;
+  }
+
+  function applyHighlight() {
+    const flow = activeFlow();
+    const active = flow ? flow.steps[flowState.index] : (pinnedId || hoverId);
+    const flowSteps = flow ? flow.steps : null;
+    const prevId = flow && flowState.index > 0 ? flow.steps[flowState.index - 1] : null;
+    const pathPairs = [];
+    if (flowSteps) {
+      for (let i = 1; i <= flowState.index; i++) pathPairs.push([flowSteps[i - 1], flowSteps[i]]);
+    }
+
     document.querySelectorAll(".table-node").forEach((n) => {
       n.classList.remove("active", "related", "dim", "pinned");
       const id = n.dataset.tableId;
       if (!active) return;
-      if (id === pinnedId) n.classList.add("pinned");
+      if (!flow && id === pinnedId) n.classList.add("pinned");
       if (id === active) {
         n.classList.add("active");
+        return;
+      }
+      if (flow) {
+        if (pathPairs.some(([a, b]) => id === a || id === b)) n.classList.add("related");
+        else n.classList.add("dim");
         return;
       }
       if (adj.get(active)?.has(id)) {
@@ -456,40 +647,123 @@
       }
       n.classList.add("dim");
     });
+
+    document.querySelectorAll(".key-row").forEach((row) => row.classList.remove("hot"));
+    const hot = new Map();
+    function markHot(tableId, keyName) {
+      if (!tableId || !keyName) return;
+      if (!hot.has(tableId)) hot.set(tableId, new Set());
+      hot.get(tableId).add(keyName);
+    }
+    const relsToLight = flow
+      ? (prevId ? relationsBetween(prevId, active) : [])
+      : relations.filter((r) => active && (r.from === active || r.to === active));
+    relsToLight.forEach((r) => {
+      (r.keys || []).forEach((k) => {
+        markHot(r.from, k.from);
+        markHot(r.to, k.to);
+      });
+    });
+    hot.forEach((names, tableId) => {
+      const node = document.querySelector(`[data-table-id="${CSS.escape(tableId)}"]`);
+      if (!node) return;
+      node.querySelectorAll(".key-row").forEach((row) => {
+        if (names.has(row.dataset.key)) row.classList.add("hot");
+      });
+    });
+
     document.querySelectorAll(".edge-group").forEach((g) => {
-      g.classList.remove("active", "dim");
+      g.classList.remove("active", "dim", "flowing");
       if (!active) return;
       const f = g.dataset.from;
       const t = g.dataset.to;
+      if (flow) {
+        const pairIndex = pathPairs.findIndex(([a, b]) => (f === a && t === b) || (f === b && t === a));
+        if (pairIndex === -1) g.classList.add("dim");
+        else if (pairIndex === pathPairs.length - 1) g.classList.add("flowing");
+        else g.classList.add("active");
+        return;
+      }
       if (f === active || t === active) g.classList.add("active");
       else g.classList.add("dim");
     });
+
+    renderStory(active);
+  }
+
+  function stopFlow() {
+    if (flowState && flowState.timer) clearInterval(flowState.timer);
+    flowState = null;
+    const btn = document.getElementById("flow-play");
+    if (btn) {
+      btn.textContent = "再生";
+      btn.classList.remove("is-playing");
+    }
+    applyHighlight();
+  }
+
+  function startFlow() {
+    const select = document.getElementById("flow-select");
+    const flow = flows.find((f) => f.id === (select && select.value)) || flows[0];
+    if (!flow) return;
+    if (flowState && flowState.timer) clearInterval(flowState.timer);
+    pinnedId = null;
+    hoverId = null;
+    flowState = { id: flow.id, index: 0, timer: null };
+    const btn = document.getElementById("flow-play");
+    if (btn) {
+      btn.textContent = "停止";
+      btn.classList.add("is-playing");
+    }
+    applyHighlight();
+    flowState.timer = setInterval(() => {
+      const current = activeFlow();
+      if (!current) return;
+      flowState.index = (flowState.index + 1) % current.steps.length;
+      applyHighlight();
+    }, STEP_MS);
   }
 
   function bindInteractions() {
     document.querySelectorAll(".table-node").forEach((n) => {
       n.addEventListener("mouseenter", () => {
-        if (!pinnedId) {
-          hoverId = n.dataset.tableId;
-          applyHighlight();
-        }
+        if (flowState || pinnedId) return;
+        hoverId = n.dataset.tableId;
+        applyHighlight();
       });
       n.addEventListener("mouseleave", () => {
         hoverId = null;
-        if (!pinnedId) applyHighlight();
+        if (!flowState && !pinnedId) applyHighlight();
       });
       n.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (flowState) stopFlow();
         const id = n.dataset.tableId;
         pinnedId = pinnedId === id ? null : id;
+        hoverId = null;
         applyHighlight();
       });
     });
 
     document.getElementById("clear-pin").addEventListener("click", () => {
       pinnedId = null;
-      applyHighlight();
+      if (flowState) stopFlow();
+      else applyHighlight();
     });
+
+    const playBtn = document.getElementById("flow-play");
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        if (flowState) stopFlow();
+        else startFlow();
+      });
+    }
+    const flowSelect = document.getElementById("flow-select");
+    if (flowSelect) {
+      flowSelect.addEventListener("change", () => {
+        if (flowState) startFlow();
+      });
+    }
 
     document.getElementById("search").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
@@ -536,26 +810,12 @@
 
     viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
-      zoomAt(e.deltaY < 0 ? 1.08 : 1 / 1.08, e.clientX, e.clientY);
-    }, { passive: false });
-
-    let drag = null;
-    viewport.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".table-node")) return;
-      drag = { x: e.clientX, y: e.clientY, tx, ty };
-      viewport.classList.add("dragging");
-      viewport.setPointerCapture(e.pointerId);
-    });
-    viewport.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      tx = drag.tx + (e.clientX - drag.x);
-      ty = drag.ty + (e.clientY - drag.y);
+      const xUnit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
+      const yUnit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1;
+      tx -= e.deltaX * xUnit;
+      ty -= e.deltaY * yUnit;
       applyTransform();
-    });
-    viewport.addEventListener("pointerup", () => {
-      drag = null;
-      viewport.classList.remove("dragging");
-    });
+    }, { passive: false });
 
     window.addEventListener("resize", () => layoutEdges());
   }
@@ -563,3 +823,6 @@
   </script>
 </body>
 </html>
+
+
+
