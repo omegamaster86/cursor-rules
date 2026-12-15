@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "サンプル：業務DB 全体ER図",
-    "description": "レガシー修理・販売システムを想定したダミーデータです。ホバーで関連テーブルが強調表示されます。推測リレーションは破線です。",
-    "generatedAt": "2026-12-04"
+    "description": "レガシー修理・販売システムを想定したダミーデータです。ホバーでつながる台帳と文章が出ます。黄色い列名は同じ番号です。再生で入荷1件、または修理1件が請求になる流れをたどります。推測リレーションは破線です。",
+    "generatedAt": "2026-12-13"
   },
   "domains": [
     { "id": "procurement", "label": "発注・入荷・仕入" },
@@ -15,106 +15,131 @@
       "id": "SupplierMaster",
       "physicalName": "SupplierMaster",
       "labelJa": "仕入先マスター",
-      "count": 312,
-      "domainId": "procurement"
+      "domainId": "procurement",
+      "keys": [{ "name": "SupplierId", "role": "pk" }]
     },
     {
       "id": "PurchaseOrder",
       "physicalName": "PurchaseOrder",
       "labelJa": "発注ヘッダー",
-      "count": 8842,
-      "domainId": "procurement"
+      "domainId": "procurement",
+      "keys": [
+        { "name": "PurchaseOrderId", "role": "pk" },
+        { "name": "SupplierId", "role": "fk" }
+      ]
     },
     {
       "id": "PurchaseOrderLine",
       "physicalName": "PurchaseOrderLine",
       "labelJa": "発注明細",
-      "count": 42190,
-      "domainId": "procurement"
+      "domainId": "procurement",
+      "keys": [
+        { "name": "PurchaseOrderId", "role": "fk" },
+        { "name": "ProductId", "role": "fk" }
+      ]
     },
     {
       "id": "Receipt",
       "physicalName": "Receipt",
       "labelJa": "入荷ヘッダー",
-      "count": 7901,
-      "domainId": "procurement"
+      "domainId": "procurement",
+      "keys": [
+        { "name": "ReceiptId", "role": "pk" },
+        { "name": "PurchaseOrderId", "role": "fk" }
+      ]
     },
     {
       "id": "ReceiptLine",
       "physicalName": "ReceiptLine",
       "labelJa": "入荷明細",
-      "count": 38444,
-      "domainId": "procurement"
+      "domainId": "procurement",
+      "keys": [
+        { "name": "ReceiptId", "role": "fk" },
+        { "name": "ProductId", "role": "fk" }
+      ]
     },
     {
       "id": "ProductMaster",
       "physicalName": "ProductMaster",
       "labelJa": "商品マスター",
-      "count": 14051,
-      "domainId": "product"
+      "domainId": "product",
+      "keys": [
+        { "name": "ProductId", "role": "pk" },
+        { "name": "CategoryId", "role": "fk" }
+      ]
     },
     {
       "id": "ProductCategory",
       "physicalName": "ProductCategory",
       "labelJa": "商品カテゴリ",
-      "count": 128,
-      "domainId": "product"
+      "domainId": "product",
+      "keys": [{ "name": "CategoryId", "role": "pk" }]
     },
     {
       "id": "StockBalance",
       "physicalName": "StockBalance",
       "labelJa": "在庫残高",
-      "count": 22018,
-      "domainId": "product"
+      "domainId": "product",
+      "keys": [{ "name": "ProductId", "role": "fk" }]
     },
     {
       "id": "RepairOrder",
       "physicalName": "RepairOrder",
       "labelJa": "修理受付",
-      "count": 15670,
-      "domainId": "repair"
+      "domainId": "repair",
+      "keys": [
+        { "name": "RepairOrderId", "role": "pk" },
+        { "name": "CustomerId", "role": "fk" },
+        { "name": "ProductId", "role": "fk" }
+      ]
     },
     {
       "id": "RepairReport",
       "physicalName": "RepairReport",
       "labelJa": "修理報告書",
-      "count": 14802,
-      "domainId": "repair"
+      "domainId": "repair",
+      "keys": [{ "name": "RepairOrderId", "role": "fk" }]
     },
     {
       "id": "WarrantyClaim",
       "physicalName": "WarrantyClaim",
       "labelJa": "保証申請",
-      "count": 2094,
-      "domainId": "repair"
+      "domainId": "repair",
+      "keys": [{ "name": "RepairOrderId", "role": "fk" }]
     },
     {
       "id": "CustomerMaster",
       "physicalName": "CustomerMaster",
       "labelJa": "顧客マスター",
-      "count": 98234,
-      "domainId": "customer"
+      "domainId": "customer",
+      "keys": [{ "name": "CustomerId", "role": "pk" }]
     },
     {
       "id": "CustomerContact",
       "physicalName": "CustomerContact",
       "labelJa": "顧客連絡先",
-      "count": 120441,
-      "domainId": "customer"
+      "domainId": "customer",
+      "keys": [{ "name": "CustomerId", "role": "fk" }]
     },
     {
       "id": "Invoice",
       "physicalName": "Invoice",
       "labelJa": "請求ヘッダー",
-      "count": 45120,
-      "domainId": "customer"
+      "domainId": "customer",
+      "keys": [
+        { "name": "InvoiceId", "role": "pk" },
+        { "name": "CustomerId", "role": "fk" }
+      ]
     },
     {
       "id": "InvoiceLine",
       "physicalName": "InvoiceLine",
       "labelJa": "請求明細",
-      "count": 198330,
-      "domainId": "customer"
+      "domainId": "customer",
+      "keys": [
+        { "name": "InvoiceId", "role": "fk" },
+        { "name": "RepairOrderId", "role": "fk" }
+      ]
     }
   ],
   "relations": [
@@ -123,105 +148,135 @@
       "to": "SupplierMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1つの仕入先から、何回でも発注する",
+      "keys": [{ "from": "SupplierId", "to": "SupplierId" }]
     },
     {
       "from": "PurchaseOrderLine",
       "to": "PurchaseOrder",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1件の発注に、明細が何行でもぶら下がる",
+      "keys": [{ "from": "PurchaseOrderId", "to": "PurchaseOrderId" }]
     },
     {
       "from": "PurchaseOrderLine",
       "to": "ProductMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1つの商品は、何件の発注明細にも載る",
+      "keys": [{ "from": "ProductId", "to": "ProductId" }]
     },
     {
       "from": "Receipt",
       "to": "PurchaseOrder",
       "fromCardinality": "many",
       "toCardinality": "zeroOrOne",
-      "verified": true
+      "verified": true,
+      "sentence": "1件の発注に入荷が何回でもぶら下がる。発注が無い入荷もある",
+      "keys": [{ "from": "PurchaseOrderId", "to": "PurchaseOrderId" }]
     },
     {
       "from": "ReceiptLine",
       "to": "Receipt",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1件の入荷に、明細が何行でもぶら下がる",
+      "keys": [{ "from": "ReceiptId", "to": "ReceiptId" }]
     },
     {
       "from": "ReceiptLine",
       "to": "ProductMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1つの商品は、何件の入荷明細にも載る",
+      "keys": [{ "from": "ProductId", "to": "ProductId" }]
     },
     {
       "from": "ProductMaster",
       "to": "ProductCategory",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1つのカテゴリに、商品が何件でも入る",
+      "keys": [{ "from": "CategoryId", "to": "CategoryId" }]
     },
     {
       "from": "StockBalance",
       "to": "ProductMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1つの商品に、在庫残高が何件でもある",
+      "keys": [{ "from": "ProductId", "to": "ProductId" }]
     },
     {
       "from": "RepairOrder",
       "to": "CustomerMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1人のお客さまは、何回でも修理を出す",
+      "keys": [{ "from": "CustomerId", "to": "CustomerId" }]
     },
     {
       "from": "RepairOrder",
       "to": "ProductMaster",
       "fromCardinality": "many",
       "toCardinality": "zeroOrOne",
-      "verified": true
+      "verified": true,
+      "sentence": "1つの商品に修理が何件でもある。商品が無い受付もある",
+      "keys": [{ "from": "ProductId", "to": "ProductId" }]
     },
     {
       "from": "RepairReport",
       "to": "RepairOrder",
       "fromCardinality": "one",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1件の修理受付に、報告書は1件",
+      "keys": [{ "from": "RepairOrderId", "to": "RepairOrderId" }]
     },
     {
       "from": "WarrantyClaim",
       "to": "RepairOrder",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1件の修理受付に、保証申請が何件でもある",
+      "keys": [{ "from": "RepairOrderId", "to": "RepairOrderId" }]
     },
     {
       "from": "CustomerContact",
       "to": "CustomerMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1人のお客さまに、連絡先が何件でもある",
+      "keys": [{ "from": "CustomerId", "to": "CustomerId" }]
     },
     {
       "from": "Invoice",
       "to": "CustomerMaster",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1人のお客さまに、請求が何回でもある",
+      "keys": [{ "from": "CustomerId", "to": "CustomerId" }]
     },
     {
       "from": "InvoiceLine",
       "to": "Invoice",
       "fromCardinality": "many",
       "toCardinality": "one",
-      "verified": true
+      "verified": true,
+      "sentence": "1件の請求に、明細が何行でもぶら下がる",
+      "keys": [{ "from": "InvoiceId", "to": "InvoiceId" }]
     },
     {
       "from": "InvoiceLine",
@@ -230,7 +285,28 @@
       "toCardinality": "zeroOrOne",
       "verified": false,
       "inferred": true,
-      "note": "RepairOrderId 列名から推測（FK制約なし）"
+      "note": "RepairOrderId 列名から推測（FK制約なし）",
+      "sentence": "請求明細は、修理受付と同じ番号でつながることがある（制約は無く、列名からの推測）",
+      "keys": [{ "from": "RepairOrderId", "to": "RepairOrderId" }]
+    }
+  ],
+  "flows": [
+    {
+      "id": "one-receipt",
+      "label": "入荷1件の流れ",
+      "steps": [
+        "SupplierMaster",
+        "PurchaseOrder",
+        "Receipt",
+        "ReceiptLine",
+        "ProductMaster",
+        "StockBalance"
+      ]
+    },
+    {
+      "id": "one-repair-invoice",
+      "label": "修理1件が請求になる流れ",
+      "steps": ["CustomerMaster", "RepairOrder", "InvoiceLine", "Invoice"]
     }
   ]
 }

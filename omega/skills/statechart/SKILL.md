@@ -1,14 +1,18 @@
 ---
 name: statechart
-description: "製品フロー・プロトコル・サービスなどの状態遷移を TLA+ から Mermaid statechart で描く。各バグはルールを破る状態への番号付き青枠パス。/statechart、バグの経路可視化、合意チャートから TLA+ 骨格。"
+description: "TLA+ の状態遷移、または Lean 4 の証明を Mermaid で描く。TLA+ の各バグはルールを破る状態への番号付き青枠パス。Lean 4 は補題グラフ、証明木、sorry・失敗ステップ・未証明・native・独自公理。/statechart。"
 disable-model-invocation: true
 ---
 
 # Statechart
 
-チャートは、読む人の言葉でシステムが状態間をどう動くかを示す。その読者（reader）が振る舞いが正しいか判断する。
+チャートは、読む人の言葉で、システムが状態間をどう動くか、または Lean 4 の証明がどう組まれているかを示す。その読者（reader）が振る舞い、または証明が正しいか判断する。
 
 ## 実行
+
+`scripts/statechart` は `scripts/statechart.ts` を、Node 22.18〜22.x、Node 23.6 以降、Bun 1.1.5 以降、または Deno 2.0 以降で動かす。ネイティブ Windows では Node 22.18〜22.x、または Node 23.6 以降で `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` を実行する。最初の位置引数が TLA+ か Lean 4 かを決める。`--out DIR` はどちらのモードでも新規または空のディレクトリにする。
+
+### TLA+
 
 repo 外の scratch で作業する。TLA+ spec と config を書き、次を実行する。
 
@@ -16,9 +20,23 @@ repo 外の scratch で作業する。TLA+ spec と config を書き、次を実
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-`scripts/statechart.ts` は TypeScript なので、TypeScript を実行できるランタイムで動かす。`scripts/statechart` はランタイムを選ぶ POSIX シェルスクリプト。ネイティブ Windows では Node 22.18〜22.x、または Node 23.6 以降で `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` を実行する。
+初回実行は mise で TLC と Java を入れ、ネットワークが要る。`--tactics` は `.lean` だけに効き、`.tla` では exit 2。
 
-初回実行は mise で TLC と Java を入れ、ネットワークが要る。
+### Lean 4
+
+Lean `v4.34.1` にピンした `.lean`、または `lean-toolchain` の無い単体 `.lean` に対して実行する。
+
+```sh
+<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
+```
+
+- `THEOREM` は `FILE.lean` 内の完全な宣言名、または一意なドット付き接尾辞。unsafe 宣言と theorem 以外の定義は exit 2。
+- `--out` は repo 外の scratch を指す。省略時は `FILE.lean` の隣に `<short-theorem>-proof` を書く。
+- `--view FILE` は平易語の view を `lemmas.mmd` と `proof.mmd` に当てる。
+- `--tactics` は `proof.mmd` の箱に生の Lean tactic 行を出す。
+- `--config` は TLA+ だけに効き、`.lean` では exit 2。
+- ツールチェーンは `LEAN_SYSROOT`、パッケージルートから PATH 上の `lean` と `lake`、それからピン済み mise の `http:lean`（`v4.34.1`）の順で探す。解決したバイナリはすべて `v4.34.1` を報告すること。別ピンや別バージョンは exit 2。
+- Lake パッケージ上の実行は、その場で `lake setup-file` を呼ぶ。`lake setup-file` は gitignore される `.lake/` を書き、manifest が無ければ `lake-manifest.json` を作ることがある。`.lake/` を checkout に残さないため、先にパッケージを一時ディレクトリへコピーする。
 
 ## Spec を書く
 
@@ -69,14 +87,53 @@ view は `step(action, from, to)` も export できる。TLC の action 名と�
 - コマンドは書かれた config のまま 1 worker で TLC する。ルールが破れたらそのルールを外して TLC を繰り返し、破れが無くなるまで。最初の破れの後、各 run は distinct 状態 100,000 で止め、巨大 model の無限実行を防ぐ。bound または error で止まった run があるルールはレポートの "Rules not checked" に載り、チャートに mark しない。未チェックのルールは成立も破れもありうる。チェックするには破れているルールを config から外すか model を小さくする。bound は変数順を変える module を足すので、property の counterexample は bound 無し run と異なりうる。
 - `tlc.out` は書かれた config で TLC が出したもの。破れたルールの bug path がチャートに無いとき、`tlc-RULE.out` はそれを見つけた run の出力。TLC が最初の warning を 2 回出すとき、plain TLC は 2 行だが `tlc.out` は 1 行（このコマンドが読む出力に 2 行目が無い）。Java が `-XX:+UseParallelGC` のときだけ。それ以外は TLC のその flag 勧告が 1 回だけ出る。
 
+## Lean 4 のワークフロー
+
+1 回の実行は `FILE.lean` を 1 回 elaborate し、`--out` に最大 4 ファイルを書く。
+
+- `lemmas.mmd` は定理の依存を `flowchart TD` で描く。ノードは 60 個まで。各補題は、語または節の境界で切った docstring の要約を短い名前の上に置く。凡例は `Arrows mean uses`。実線はコンパイラ補助を横切るだけ。点線の `via def` はユーザーの definition、opaque、inductive を横切る。太い辺は未証明への最短 path。
+- `proof.mmd` は tactic ステップがあるとき証明木を `flowchart TD` で描く。ブロックは 40 個まで。箱は型と binder の前文を省き、`mp.` のような親の接頭辞の繰り返しを落とす。標準の case タグ `mp`、`mpr`、`inl`、`inr`、`zero`、`succ`、`nil`、`cons`、`true`、`false` は平易語にする。`--tactics` が無いとき、箱は生の tactic を出さず、主張、新しい局所仮定、呼んだ補題、結果（`Proven`、`Unproven gap (sorry)`、`Failing step`、`Open goal`、`Depends on unproven gap`）を出す。
+- `report.md` は監査の判定、未証明への最短 path、公理の全リスト、切り詰めない仮説、ゴール、ブロックごとの tactic、補題の文、対象定理に絞った Lean の診断を載せる。
+- `facts.json` は `scripts/lean/Extract.lean` が出す `format: 1` の JSON。
+
+### Lean 4 の view
+
+平易語のタイトル、主張の要約、group 名、分岐の説明を `--view FILE` に書く。
+
+- `title` は文字列、または `{ lemmas?: string, proof?: string }`。
+- `lemma(info)` は平易語の文字列、`{ label, group?, hide? }`、きれいな補助補題を隠す `null`、または `undefined`。
+- `group(info)` は生のモジュール名を置き換える平易語の subgraph タイトル、`null`、または `undefined`。
+- `branch(info)` は証明木ノードの平易語、または `{ label, detail? }`。`info` は安定した `id`（`"root"`、`"root.0"` など）に加え、`goal`、`newHyps`、`tactics`、`lemmas`、`status`、`caseTag`、`rawCaseTag`、`depth`、`isRoot`、`isLeaf`、`times` を持つ。`times > 1` でゴールの違う分岐を畳むとき、`info.goal` は `""`、`info.newHyps` は空。
+- `caseLabel(tag, info)` は分岐の辺ラベルの平易語、または `undefined`。
+
+コンパイラは次の 3 つを守る。
+
+- view は対象定理、`sorry` または失敗ステップのあるノード、独自公理、native 計算のノード、未証明のギャップまたは公理に依存する補題を隠せない。隠そうとすると exit 2。
+- view は信頼クラスを変えたり、未証明の分岐を緑にしたりできない。status class、赤や琥珀の形、太い辺、信頼バッジは常に Lean の facts から来る。
+- view がきれいな補助補題を隠すとき、コンパイラは推移的な依存辺を橋渡しし、公理はすべて残すので `checkAxioms` は `Lean.collectAxioms` と一致したままになる。隠した数はチャートの凡例と `report.md` に書く。
+
+### 終了コードと信頼の境界
+
+- exit `0` は、閉じた証明で、使う公理が高々 `propext`、`Classical.choice`、`Quot.sound` であること。
+- exit `1` は監査の指摘。`sorry`、対象定理の失敗ステップ、開いたゴール、`native_decide` や `Lean.ofReduceBool` のような未検査の native、独自公理。
+- exit `2` は、引数が不正、`--view` の export か健全性違反、未対応の Lean ピン、`module` ヘッダのファイル、定理が無いまたは曖昧、`checkAxioms` または `checkTree` の不変条件の失敗。
+- exit `130` または `143` は `SIGINT` または `SIGTERM`。worker のプロセスグループを殺し、何も書かない。
+
+tactic の抽出はパッケージのコードを elaborate する。Lean のチャートは証明の説明であり、単独のビルドや公理検証のゲートの代わりにはならない。
+
 ## チャートを見せる
 
-`chart.mmd` を `mermaid` コードブロックで見せる。チャートは config のまま TLC で数えた 500 状態の budget がある。それを超えると、破れるルールへの path だけ描く。破れが無いとき `chart.mmd` は書かない。各ルールはまだチェックし、レポートに状態数と各 bug path がある。全体グラフを見るには model を小さくする。
+TLA+ は `chart.mmd`、Lean 4 はまず `lemmas.mmd`、任意の掘り下げとして `proof.mmd` を、`mermaid` コードブロックで見せる。
+
+TLA+ のチャートは config のまま TLC で数えた 500 状態の budget がある。それを超えると、破れるルールへの path だけ描く。破れが無いとき `chart.mmd` は書かない。各ルールはまだチェックし、レポートに状態数と各 bug path がある。全体グラフを見るには model を小さくする。
 
 画像化は Pele。ユーザーが画像を求める、またはテキストでは読めないほど大きいときは `references/render.md` に従う。ユーザーが別 renderer を求めない限り、他を使わない。
 
 ## 引き渡し
 
-決定者に各チャートと Mermaid テキストを渡す。バグごとに 1 行: ルール、そのルールの読者向け文、レポートが付けた番号の path。model が省いていることを述べる。新しい `--out` フォルダでファイルを再生成するコマンドを添える。
+決定者に各チャート、Mermaid テキスト、新しい `--out` フォルダで再生成するコマンドを渡す。
 
-model がコードを記述しているとき、各 bug path を実コードで replay する（テストまたは live repro、action 1 ステップずつ）。バグが起きなければ、証明するまで model が誤りとみなす。
+- TLA+ はバグごとに 1 行: ルール、そのルールの読者向け文、レポートが付けた番号の path。model が省いていることと、`--view` が隠したステップを述べる。
+- Lean 4 は平易語の補題チャート `lemmas.mmd` を先に出し、`proof.mmd` は任意の掘り下げとして添える。`report.md` の未証明 path と exit の判定を列挙し、`--view` が隠した補助補題があれば述べる。
+
+TLA+ の model がコードを記述しているとき、各 bug path を実コードで replay する（テストまたは live repro、action 1 ステップずつ）。バグが起きなければ、証明するまで model が誤りとみなす。

@@ -1,6 +1,6 @@
 ---
 name: principle-model-the-domain
-description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+description: "状態を持つロジックを書くとき、または分岐が多い・形の仮定がファイルをまたいで繰り返されるときに適用。"
 disable-model-invocation: true
 ---
 
