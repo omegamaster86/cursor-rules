@@ -1,6 +1,6 @@
 # visualize-omega
 
-`.cursor/skills` と `.cursor/commands` の関係図を、テンプレートから作り直して PJ ルートの `skills-commands-map.html` に上書きする。前回の HTML は差分更新しない。
+`.cursor/skills`、`.cursor/commands`、`forge-mode/playbooks` の関係図を、テンプレートから作り直して PJ ルートの `skills-commands-map.html` に上書きする。前回の HTML は差分更新しない。
 
 ## 手順（エージェント）
 
@@ -28,4 +28,3 @@ node "$(dirname "$(readlink .cursor/commands)")/scripts/visualize-omega.mjs" .
 ```
 
 成果物は PJ ルートの `skills-commands-map.html`。ブラウザで開く。
-
