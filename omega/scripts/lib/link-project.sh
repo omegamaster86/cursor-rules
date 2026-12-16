@@ -62,7 +62,6 @@ link_path_canonical "$OMEGA/skills/README.md" "$PJ/.cursor/skills/README.md"
 
 for skill in "$OMEGA/skills"/*/; do
   name="$(basename "$skill")"
-  [[ "$name" == verify-* ]] && continue
   link_path "$skill" "$PJ/.cursor/skills/$name"
 done
 

@@ -8,7 +8,7 @@
 
 | 置き場 | 内容 |
 |--------|------|
-| `.cursor/skills/verify-*/` | 動作確認レシピ（omega 本体に含めない） |
+| `.cursor/skills/verify-<app>/` | 動作確認レシピ（omega 本体に含めない。実ディレクトリは install で上書きしない） |
 | `.cursor/rules/` の追加 mdc | PJ だけの常時ルール |
 
 ## スキル追加

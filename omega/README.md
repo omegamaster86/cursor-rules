@@ -130,8 +130,8 @@ Cloud テンプレは PJ ごとに `omega-cloud-init` を実行する（一括�
 | `.cursor/agents/` | 同上 | 同上 | 共有 |
 | `.cursor/rules/global.mdc` 等 | 同上 | 同上 | 共有 |
 | `.cursor/rules/forge-models.mdc` | omega への symlink | 初回コピー | ローカルは正本追従。Cloud は PJ コピー。Task `model` の正本（未設定ロールは親チャットモデル） |
-| `.cursor/skills/<共有>/` | omega への symlink | VM 上でリンク | 共有 |
-| `.cursor/skills/verify-*/` | PJ 固有 | PJ 固有 | omega 対象外 |
+| `.cursor/skills/<共有>/` | omega への symlink | VM 上でリンク | 共有。`verify-change` を含む |
+| `.cursor/skills/verify-<app>/` | PJ 固有の実ディレクトリ | PJ 固有の実ディレクトリ | install は実ディレクトリを上書きしない |
 | `.cursor/environment.json` | — | commit 必須 | Cloud のみ |
 | `.cursor/install-omega.sh` | — | commit 必須 | Cloud のみ |
 
@@ -194,8 +194,8 @@ PJ ルートから実行する場合:
 | `.cursor/agents/` | omega への symlink |
 | `.cursor/rules/global.mdc` 等 | omega への symlink |
 | `.cursor/rules/forge-models.mdc` | omega への symlink（`omega-sync` で実ファイルは差し替え） |
-| `.cursor/skills/<共有 skill>/` | omega への symlink |
-| `.cursor/skills/verify-*/` | PJ 固有（リンクしない） |
+| `.cursor/skills/<共有 skill>/` | omega への symlink（`verify-change` を含む） |
+| `.cursor/skills/verify-<app>/` | PJ 固有の実ディレクトリ（上書きしない） |
 | omega に無いローカル skill | そのまま残る |
 
 omega に skill を追加したら、既存 PJ で `omega-sync` を再実行してください。
@@ -234,7 +234,7 @@ Dashboard または Agents Window から環境を再 Build する。
 
 ### 旧 cp 方式から移行する場合
 
-`.cursor/commands` や `.cursor/agents` が **実ディレクトリ**（旧コピー）のままだと symlink がネストする可能性があります。共有分を退避または削除してから `omega-sync` を実行してください。`verify-*` と omega に無いローカル skill は残して問題ありません。
+`.cursor/commands` や `.cursor/agents` が **実ディレクトリ**（旧コピー）のままだと symlink がネストする可能性があります。共有分を退避または削除してから `omega-sync` を実行してください。omega に無いローカル skill（PJ 固有の `verify-<app>` を含む）は残して問題ありません。
 
 ## 使い方
 
