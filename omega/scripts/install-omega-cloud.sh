@@ -76,7 +76,6 @@ done
 
 for skill in "$OMEGA/skills"/*/; do
   name="$(basename "$skill")"
-  [[ "$name" == verify-* ]] && continue
   link_path "$skill" "$WS_CURSOR/skills/$name"
   link_path "$skill" "$HOME_CURSOR/skills/$name"
 done
