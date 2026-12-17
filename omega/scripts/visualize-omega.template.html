@@ -187,12 +187,12 @@
     '<div class="legend">' +
       '<span><i class="swatch" style="border-color:#4a5568"></i>パス参照</span>' +
       '<span><i class="swatch" style="border-color:#6b7280;border-top-style:dashed"></i>名前参照</span>' +
-      '<span><i class="swatch" style="border-color:#3fb950"></i>同名</span>' +
+      '<span><i class="swatch" style="border-color:#3fb950"></i>対応スキル</span>' +
       '<span><i class="swatch" style="border-color:#d29922"></i>包含</span>' +
       '<span><i class="swatch" style="border-color:#bc8cff"></i>原則</span>' +
       '<span><span class="badge auto">自動</span> description が合うと読む</span>' +
       '<span><span class="badge user">/ で起動</span> /名前 で呼び出す（スキルもコマンドも）</span>' +
-      '<span><span class="badge playbook">Forge 内</span> /forge-mode が選ぶプレイブック</span>' +
+      '<span><span class="badge playbook">Forge 内</span> /omega-mode が選ぶプレイブック</span>' +
     '</div>' +
     '<div class="toolbar">' +
       '<input type="search" id="search" placeholder="名前・説明で検索" autocomplete="off" />' +
@@ -455,7 +455,7 @@
   }
   function invokeSentence(n) {
     if (n.invocation === "explicit" || n.invocation === "user") return "チャットに /" + n.name + " と書く。";
-    if (n.invocation === "playbook") return "/forge-mode の依頼内容で選ばれる。";
+    if (n.invocation === "playbook") return "/omega-mode の依頼内容で選ばれる。";
     return "依頼が説明に合うと、エージェントが読む。";
   }
   document.getElementById("modal-close").addEventListener("click", closeModal);
@@ -526,3 +526,4 @@
   </script>
 </body>
 </html>
+

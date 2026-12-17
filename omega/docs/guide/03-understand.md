@@ -11,7 +11,7 @@
 読み取り専用の質問は forge-mode の **Investigation** プレイブックにマッチします。
 
 ```text
-/forge-mode このキャンセル API は冪等？呼び出し元を全部洗いたい。
+/omega-mode このキャンセル API は冪等？呼び出し元を全部洗いたい。
 ```
 
 次: [設計する](./04-design.md)

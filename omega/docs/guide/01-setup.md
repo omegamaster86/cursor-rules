@@ -11,7 +11,7 @@ chmod +x /path/to/cursor-rules/omega/scripts/omega-sync
 
 （`cursor-rules` を pull してから `.cursor` に symlink を張る。初回セットアップも更新も同じコマンド。）
 
-Cursor で `/forge-mode` と `/plan-interview` が選べれば OK。
+Cursor で `/omega-mode` と `/plan-interview` が選べれば OK。
 
 Cursor では `/sync-omega`（[commands/sync-omega.md](../../commands/sync-omega.md)）でも同じことを依頼できる。
 
