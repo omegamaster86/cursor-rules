@@ -7,7 +7,7 @@ omega は **Align（何を・なぜ）** と **Ship（厳密な実装・検証�
 ## 読む順（初回）
 
 1. [セットアップ](./01-setup.md) — `omega-sync`、Cloud、`/setup-forge`
-2. [Align と Ship](./02-align-and-forge.md) — `/plan-interview` と `/forge-mode`、Intent gate
+2. [Align と Ship](./02-align-and-forge.md) — `/plan-interview` と `/omega-mode`、Intent gate
 3. [理解する](./03-understand.md) — `/how`、`/why`、`/recall`
 4. [設計する](./04-design.md) — `/architect`、`/multi-agent-candidates`、`/swarm`
 5. [作って証明する](./05-build-and-verify.md) — プレイブック、`/verify-change`、`/verify-done`
@@ -24,7 +24,7 @@ omega は **Align（何を・なぜ）** と **Ship（厳密な実装・検証�
 ```text
 /plan-interview エクスポート時に重複行が出る。成功条件と非ゴールを先に固めたい。
 
-/forge-mode 再現手順が分かった。直して /verify-change まで。
+/omega-mode 再現手順が分かった。直して /verify-change まで。
 ```
 
 方向が空なら plan-interview。実装・調査・PR 運用は forge-mode がプレイブックを選び、必要なスキルをステップごとに呼びます。

@@ -6,7 +6,7 @@
 
 | スキル / コマンド | 用途 |
 |-------------------|------|
-| `/forge-mode`（command） | 非自明な実装・調査のメイン入口（Ship。Intent gate 通過後） |
+| `/omega-mode`（command） | 非自明な実装・調査のメイン入口（Ship。Intent gate 通過後） |
 | `/plan-interview`（skill） | 何を・なぜ・用語（Align）。forge より先。モデル自動起動しない |
 | `/verify-change`（skill） | 今回の変更の証明の入口。必要なら `verify-*` の作成・保守・Drive のあと `/verify-done` |
 | `/verify-done`（command） | 完了前検証の正本（forge-mode ゲート。`/verify-change` の最後） |
@@ -14,7 +14,7 @@
 | `/maintain-verification-skill`（command） | 上記 feature map の監査・更新（プロダクトコードは触らない） |
 | `/setup-forge`（skill） | ロール別モデル・reasoning budget を `forge-models.mdc` に書く |
 | `/forge-help`（skill） | セットアップ・スキル / プレイブック選びの案内（作業は開始しない） |
-| `forge-mode`（skill） | 原則（24）・プレイブック（23）・Intent gate の本体（コマンドと同名） |
+| `forge-mode`（skill） | 原則（24）・プレイブック（23）・Intent gate の本体（入口コマンドは `/omega-mode`） |
 | [omega ガイド](../docs/guide/README.md) | 初回オンボーディング（plan-interview → forge-mode → ship） |
 
 ---
@@ -85,7 +85,7 @@ Investigation / Bug fix / Perf / Hillclimb / Runtime・Trace forensics / Feature
 
 ### 原則（`principle-*`）24 本
 
-`omega/skills/principle-<name>/SKILL.md`。`forge-mode` の Principles インデックスから **on-demand** で読む。`/forge-mode` 起動時はインデックスを先に読み、タスクに該当する leaf のみ **`/principle-<name>`** または Read で全文読む。
+`omega/skills/principle-<name>/SKILL.md`。`forge-mode` の Principles インデックスから **on-demand** で読む。`/omega-mode` 起動時はインデックスを先に読み、タスクに該当する leaf のみ **`/principle-<name>`** または Read で全文読む。
 
 #### Core
 
@@ -164,6 +164,7 @@ Investigation / Bug fix / Perf / Hillclimb / Runtime・Trace forensics / Feature
 | `yomiyasu` | Cursor 抜粋版。明示依頼時のみ（上表） |
 | `code-security` | 自己完結スキャン手順。明示依頼時のみ（上表） |
 | `agent-review` | `security-review` サブエージェント前提。`/agent-review` で明示起動 |
+
 
 
 
