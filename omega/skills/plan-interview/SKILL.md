@@ -17,7 +17,7 @@ disable-model-invocation: true
 - データモデルや API 形状を確定する前
 - 複数の設計選択が相互依存しているとき
 - エージェントに同意ではなく反論が欲しいとき
-- `/forge-mode` の Intent gate が `blocked` と案内したとき
+- `/omega-mode` の Intent gate が `blocked` と案内したとき
 
 コードベースとの整合や ADR・用語集の作成が主目的なら **architect** や **forge-mode** を優先する。本スキルはコードベース不要の汎用インタビュー。
 
@@ -25,7 +25,7 @@ disable-model-invocation: true
 
 本スキル実行中は **grilling が勝つ。** never-block と Prototype プレイブックは使わない。
 
-`/forge-mode` が既に起動しているチャットで本スキルを叩かれたら、Ship を中断し Align に切り替える。実装サブエージェントは spawn しない。途中の WIP は commit せず、必要なら **session-log**。
+`/omega-mode` が既に起動しているチャットで本スキルを叩かれたら、Ship を中断し Align に切り替える。実装サブエージェントは spawn しない。途中の WIP は commit せず、必要なら **session-log**。
 
 `disable-model-invocation: true` を維持する。forge の Intent gate が `blocked` のとき、親は本スキルを自己起動せず、ユーザーに `/plan-interview` を打たせる。
 
@@ -36,7 +36,7 @@ disable-model-invocation: true
 
 ## 終了時に必ず返す（Ship への手渡し）
 
-ユーザーが合意を確認したら、次をチャットに出す。これがないと `/forge-mode` は Intent gate で止まる。
+ユーザーが合意を確認したら、次をチャットに出す。これがないと `/omega-mode` は Intent gate で止まる。
 
 ```
 alignment: <1文。何を作るか / 何をやらないか>
@@ -46,6 +46,6 @@ alignment: <1文。何を作るか / 何をやらないか>
 
 次の一手の案内（ユーザーが選ぶ）:
 
-- 技術設計 → `/architect` または `/forge-mode`（architect ステップ含む）
-- 実装 → `/forge-mode alignment: <上と同じ1文>`
+- 技術設計 → `/architect` または `/omega-mode`（architect ステップ含む）
+- 実装 → `/omega-mode alignment: <上と同じ1文>`
 - 決定の記録 → **decision-log**（任意）

@@ -1,6 +1,6 @@
 ---
 name: forge-agent
-description: `/forge-mode` および厳密エンジニアリング作業のルーティング先。新しい work はデフォルトで consolidated scope を渡した fresh `forge-agent` Task（`forge-mode` SKILL Subagents 節）。resume は移すコストが高い state だけ（local checkout、未 commit、当該 agent が動かす process）。作業前に `forge-mode` の `SKILL.md`（ルーティング・Intent gate 含む）と Principles インデックスを全文読む。親の alignment を継承。`generalPurpose` に置き換えるとドリフトする。
+description: `/omega-mode` および厳密エンジニアリング作業のルーティング先。新しい work はデフォルトで consolidated scope を渡した fresh `forge-agent` Task（`forge-mode` SKILL Subagents 節）。resume は移すコストが高い state だけ（local checkout、未 commit、当該 agent が動かす process）。作業前に `forge-mode` の `SKILL.md`（ルーティング・Intent gate 含む）と Principles インデックスを全文読む。親の alignment を継承。`generalPurpose` に置き換えるとドリフトする。
 ---
 
 # Forge サブエージェント

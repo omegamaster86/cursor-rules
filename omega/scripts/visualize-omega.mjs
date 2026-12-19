@@ -114,7 +114,7 @@ function commandUsage(name, body) {
 }
 
 const PLAYBOOK_USAGE =
-  "/forge-mode にやりたいことを書くと、内容が合うプレイブックが選ばれます。この名前を / のあとに付けても起動しません。";
+  "/omega-mode にやりたいことを書くと、内容が合うプレイブックが選ばれます。この名前を / のあとに付けても起動しません。";
 
 function playbookBlurbs(text) {
   const map = new Map();
@@ -429,7 +429,7 @@ const data = {
   meta: {
     title: "skills と commands",
     description:
-      ".cursor/skills、.cursor/commands、forge-mode の playbooks を種類ごとの列に並べた図。ホバー（クリックで固定）すると、そのノードと直接つながる相手だけが残る。スキルの「自動」は description が依頼に合うとエージェントが SKILL.md を読む。「/ で起動」は disable-model-invocation: true のスキルと .cursor/commands のコマンドで、どちらも /名前 で呼び出す。「Forge 内」は /forge-mode が依頼に合わせて選ぶプレイブック。線はファイル内のパス参照、/名前、同名のコマンドとスキル、フォルダの包含、principle-<title> の原則参照だけ。",
+      ".cursor/skills、.cursor/commands、forge-mode の playbooks を種類ごとの列に並べた図。ホバー（クリックで固定）すると、そのノードと直接つながる相手だけが残る。スキルの「自動」は description が依頼に合うとエージェントが SKILL.md を読む。「/ で起動」は disable-model-invocation: true のスキルと .cursor/commands のコマンドで、どちらも /名前 で呼び出す。「Forge 内」は /omega-mode が依頼に合わせて選ぶプレイブック。線はファイル内のパス参照、/名前、コマンドと対応スキル（/omega-mode → forge-mode）、フォルダの包含、principle-<title> の原則参照だけ。",
     generatedAt: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }),
     source: "cursor-rules/omega",
   },
@@ -458,3 +458,4 @@ if (!template.includes("__MAP_JSON__")) {
 const html = template.replace("__MAP_JSON__", json);
 fs.writeFileSync(outPath, html.endsWith("\n") ? html : html + "\n");
 console.log("wrote", outPath);
+
