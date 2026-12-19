@@ -75,7 +75,7 @@ Fluency はマスターの幻覚を与える。**desirable difficulty** で stor
 
 ### Knowledge
 
-レッスンは **学ぶスキル** 中心。知識はそのスキルに必要な分だけ。trusted resources から集め、レッスンに citation を散らす。難易度は working memory の敵。
+レッスンは **学ぶスキル** 中心。知識はそのスキルに必要な分だけ。trusted resources から集め、レッスンに citation を散らす。**このセッションで開いた URL だけを引用する。** 難易度は working memory の敵。
 
 ### Skills
 
