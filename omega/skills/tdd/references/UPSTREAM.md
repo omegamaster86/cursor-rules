@@ -15,6 +15,7 @@
 - `disable-model-invocation: true` と説明文は「明示 TDD / 安価な bug repro のときだけ」ゲート
 - 上流の full TDD 説明と seam「捕まえる／逃す」行をマージ済み
 - `GLOSSARY.md`（旧 `CONTEXT.md`）参照
+- Mock drift アンチパターンは上流 `5bcbaba` 相当（ミラー `349eb10` に含む）
 
 ## 上流を更新する
 
