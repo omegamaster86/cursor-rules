@@ -1,12 +1,12 @@
 ---
 name: forge-help
-description: omega のセットアップ、/forge-mode、スキル・プレイブック・原則の選び方を案内する。/forge-help に質問を添える。
+description: omega のセットアップ、/omega-mode、スキル・プレイブック・原則の選び方を案内する。/forge-help に質問を添える。
 disable-model-invocation: true
 ---
 
 # Forge help
 
-ユーザーの **使い方の質問** に答える。送れるプロンプト例と、根拠ファイルへのリンクを返す。help 質問のときは作業を始めない（トークンを使う `/forge-mode` 実行はユーザーが送ってから）。
+ユーザーの **使い方の質問** に答える。送れるプロンプト例と、根拠ファイルへのリンクを返す。help 質問のときは作業を始めない（トークンを使う `/omega-mode` 実行はユーザーが送ってから）。
 
 「このバグを forge で直して」のような **作業依頼** は help ではない。[`forge-mode`](../forge-mode/SKILL.md) を読み、その下で実行する。
 
@@ -17,7 +17,7 @@ disable-model-invocation: true
 会話から推論する。不明なら次の 1 問（複数選択）だけして、選ばれた節だけ答える。
 
 - セットアップ
-- `/forge-mode` でタスクを始める
+- `/omega-mode` でタスクを始める
 - 状況に合うスキルを選ぶ
 - うまくいかなかった run の対処
 - omega を自分用にカスタムする（[`/automate-me`](../automate-me/SKILL.md) で personal `-mode`）
@@ -33,26 +33,26 @@ disable-model-invocation: true
 
 1. [omega ガイド](../../docs/guide/01-setup.md) に従い `omega-sync`（Desktop）または Cloud テンプレを置く。
 2. [`/setup-forge`](../setup-forge/SKILL.md) で reasoning budget とロール別モデルを `forge-models.mdc` に書く。新チャットから効く。
-3. 方向が空なら先に [`/plan-interview`](../plan-interview/SKILL.md)。Ship なら `/forge-mode` と完了条件。
+3. 方向が空なら先に [`/plan-interview`](../plan-interview/SKILL.md)。Ship なら `/omega-mode` と完了条件。
 
 初回プロンプトの文言は [`references/prompting.md`](references/prompting.md)。コストはサブエージェントとレビュー panel が増える点と、`/setup-forge` で budget を下げる点を説明。
 
-## `/forge-mode` で始める
+## `/omega-mode` で始める
 
 プレイブックにマッチし、ステップを todo に verbatim コピーする。良いプロンプトは **目標** と **完了判定**。スキル列を手書きしない。
 
-- Enter 一度きりの `/forge-mode` は会話が進むと薄れる。
+- Enter 一度きりの `/omega-mode` は会話が進むと薄れる。
 - Custom Mode にするとターンごとに残る（Cursor の Agents / CLI ドキュメントを参照）。
 
 サブエージェントは `subagent_type: "forge-agent"`。[ガイド 02](../../docs/guide/02-align-and-forge.md) に例。
 
 ## スキルを選ぶ
 
-多くは `/forge-mode` 経由。直接名指しは playbook より強い／弱いとき。
+多くは `/omega-mode` 経由。直接名指しは playbook より強い／弱いとき。
 
 | やりたいこと | スキル / コマンド |
 |---|---|
-| 厳密な非自明タスク | [`/forge-mode`](../forge-mode/SKILL.md) |
+| 厳密な非自明タスク | [`/omega-mode`](../../commands/omega-mode.md)（本体は [`forge-mode`](../forge-mode/SKILL.md)） |
 | 何を・なぜ・用語（Align） | [`/plan-interview`](../plan-interview/SKILL.md) |
 | ゴールを自分の言葉で言い直す（Align 補助） | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
 | 着手前にタスクを研ぐ | [`/sharpen`](../sharpen/SKILL.md) |
@@ -97,13 +97,13 @@ disable-model-invocation: true
 
 ## プレイブック
 
-スラッシュは無い。`/forge-mode` 内でタスク記述が選ぶ。例: babysit / shipping / session pickup / autopilot-stack / autopilot-full。一覧は [`forge-mode`](../forge-mode/SKILL.md) の Playbooks。[ガイド 05](../../docs/guide/05-build-and-verify.md) / [06](../../docs/guide/06-ship-pr.md)。
+スラッシュは無い。`/omega-mode` 内でタスク記述が選ぶ。例: babysit / shipping / session pickup / autopilot-stack / autopilot-full。一覧は [`forge-mode`](../forge-mode/SKILL.md) の Playbooks。[ガイド 05](../../docs/guide/05-build-and-verify.md) / [06](../../docs/guide/06-ship-pr.md)。
 
 ## うまくいかないとき
 
 | 症状 | 対処 |
 |---|---|
-| 数ターンでモードが薄れた | Custom Mode か、タスクごとに `/forge-mode` |
+| 数ターンでモードが薄れた | Custom Mode か、タスクごとに `/omega-mode` |
 | 前タスクの続きと誤認 | 「new task」と明示 |
 | モデル変更が効かない | `forge-models.mdc` は新チャットから |
 | 並列が上書き | worktree 分離または cloud ワーカー |
@@ -115,7 +115,7 @@ disable-model-invocation: true
 
 - [`/automate-me`](../automate-me/SKILL.md) — 個人用 `-mode` スキルを起草
 - [`/reflect`](../reflect/SKILL.md) — セッション後にスキル edits へ
-- `/forge-mode write a skill for <workflow>` — authoring プレイブック。eval プレイブックは skill 変更を blind で試す
+- `/omega-mode write a skill for <workflow>` — authoring プレイブック。eval プレイブックは skill 変更を blind で試す
 - [`/correct`](../correct/SKILL.md) と [`/no-prose`](../no-prose/SKILL.md) — 上記 [ガイド 09](../../docs/guide/09-customize.md)
 
 ## 返信

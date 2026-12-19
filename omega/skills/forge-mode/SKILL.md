@@ -1,6 +1,6 @@
 ---
 name: forge-mode
-description: 簡潔で詳細な返信、意図的なサブエージェント、検証済みの作業のためのエンジニアリングスタイル。/forge-mode または厳密な実装・調査リクエストに使用。
+description: 簡潔で詳細な返信、意図的なサブエージェント、検証済みの作業のためのエンジニアリングスタイル。/omega-mode または厳密な実装・調査リクエストに使用。
 disable-model-invocation: true
 ---
 
@@ -41,7 +41,7 @@ forge-mode から他スキル・コマンドへ委譲するときの参照。
 | 何を作るか・非ゴール・用語が未確定 | **`plan-interview` に戻す。** プレイブックに入らない。親は grilling を自己起動せず、ユーザーに `/plan-interview` を案内する |
 | 観測すれば決まる分岐（レイアウト、タイミング、出力） | Prototype。人間に聞かない（Intent gate が blocked のときは使わない） |
 
-エントリーポイント: `/.cursor/commands/forge-mode.md`
+エントリーポイント: `/.cursor/commands/omega-mode.md`
 
 ## 譲れないルール
 
@@ -49,13 +49,13 @@ forge-mode から他スキル・コマンドへ委譲するときの参照。
 
 ## Intent gate（Align vs Ship）
 
-`/forge-mode` は **Ship** のオーケストレータである。**Align**（何を・なぜ・用語）は `plan-interview` が所有する。同じターンで両方を適用しない。grilling と never-block を同時にオンにしない。
+`/omega-mode` は **Ship** のオーケストレータである。**Align**（何を・なぜ・用語）は `plan-interview` が所有する。同じターンで両方を適用しない。grilling と never-block を同時にオンにしない。
 
 起動直後、プレイブックをコピーする前に分類する。todo の先頭（Principles の次）に次のいずれか **1行** を残す。
 
 - `alignment: <ユーザーが確認した1文>` — Ship に進む
 - `alignment: skip — <バグ再現 / 読み取り専用調査 / ユーザーが実装を明示>` — Ship に進む
-- `alignment: blocked — plan-interview` — **ここで止める。** Feature / architect / how / 実装サブエージェント / Prototype を起動しない。コードを読まない。ユーザーに `/plan-interview` を案内し、この `/forge-mode` 呼び出しの作業は終了する。親が grilling を自己起動しない
+- `alignment: blocked — plan-interview` — **ここで止める。** Feature / architect / how / 実装サブエージェント / Prototype を起動しない。コードを読まない。ユーザーに `/plan-interview` を案内し、この `/omega-mode` 呼び出しの作業は終了する。親が grilling を自己起動しない
 
 サブエージェントは親の `alignment:` 行を継承する。親が済み / skip なら再分類して blocked にしない。親が blocked なら spawn しない。
 
@@ -169,7 +169,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**プレイブックステップ内で spawn するサブエージェントはすべて `subagent_type: "forge-agent"` を使う**（コード書き delegate、ad-hoc ヘルパー）。`/forge-mode` と `forge-agent` は同じラッパーを通る。ルーティングされたワークフロースキル（`how`、`why`、`reflect`）は diverse-model レビュー用に独自の `subagent_type` を設定。スキルが規定するものを尊重し、`forge-agent` で上書きしない。
+**プレイブックステップ内で spawn するサブエージェントはすべて `subagent_type: "forge-agent"` を使う**（コード書き delegate、ad-hoc ヘルパー）。`/omega-mode` と `forge-agent` は同じラッパーを通る。ルーティングされたワークフロースキル（`how`、`why`、`reflect`）は diverse-model レビュー用に独自の `subagent_type` を設定。スキルが規定するものを尊重し、`forge-agent` で上書きしない。
 
 **すべての `Task` 呼び出しのデフォルト。** `run_in_background: true`、agent mode（readonly は MCP を strip）、インライン context ではなく file pointer。`model` は **`references/task-model-resolution.md`** と **`.cursor/rules/forge-models.mdc`** のロール行だけから解決する（行が無い・`inherit` は Task の `model` 省略＝チャット欄の親モデル）。難度で tier 分け。横断設計・並行・微妙なアルゴリズムは **`hardest tasks`** 行（無ければ `judgment and prose`、それも無ければ親チャットモデル）。些末な mechanical 編集は fast コードモデル（ロール行で指定されている場合のみ）。ルーティングスキル（`how`、`why`、`reflect`、`swarm`、`architect`）は各 SKILL の Role 表のロール名を参照。
 

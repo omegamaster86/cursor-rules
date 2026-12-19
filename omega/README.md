@@ -1,7 +1,7 @@
 # pstack
  pstack（厳密エンジニアリングワークフロー）と独自skillを統合した Cursor ルールセットの試作版です。
 
-初めての方は [omega ガイド](docs/guide/README.md)（セットアップ → plan-interview / forge-mode → verify / PR land）から。
+初めての方は [omega ガイド](docs/guide/README.md)（セットアップ → plan-interview / omega-mode → verify / PR land）から。
 
 ## 構成
 
@@ -62,7 +62,7 @@ cd /path/to/your-project
 /path/to/cursor-rules/omega/scripts/omega-sync .
 ```
 
-**確認:** Cursor Desktop を開き、Customize または `/forge-mode` が使えること。
+**確認:** Cursor Desktop を開き、Customize または `/omega-mode` が使えること。
 
 ### Step 2: Cloud Agent 用 — テンプレを PJ に置く
 
@@ -96,7 +96,7 @@ git push
 
 Build 完了後、VM 上に omega の commands / skills / rules / agents がリンクされる。
 
-**確認:** Cloud Agent を起動し、`/forge-mode` や `/verify-done` が slash から選べること。
+**確認:** Cloud Agent を起動し、`/omega-mode` や `/verify-done` が slash から選べること。
 
 ### Step 5: PJ 固有の設定（任意）
 
@@ -241,7 +241,7 @@ Dashboard または Agents Window から環境を再 Build する。
 | シーン | 使うもの |
 |--------|----------|
 | 軽い修正・質問 | 通常チャット（`global.mdc` のみ） |
-| 本格的な実装・調査 | `/forge-mode`（プロダクト方向が未確定なら先に `/plan-interview`） |
+| 本格的な実装・調査 | `/omega-mode`（プロダクト方向が未確定なら先に `/plan-interview`） |
 | 計画・用語のすり合わせ | `/plan-interview` |
 | 呼び方が定まらない | `/reframe` |
 | ファイル調査 | `/file-brief` |
@@ -258,9 +258,9 @@ Dashboard または Agents Window から環境を再 Build する。
 ## モードの関係
 
 - **通常モード**: `global.mdc` が適用。タスク分析・実行結果報告フォーマットあり。
-- **forge-mode**: `/forge-mode` コマンド起動時、`commands/forge-mode.md` と `skills/forge-mode/`（原則は `skills/principle-*/`（24 本））が `global.mdc` より優先。起動直後に **Intent gate**（Align vs Ship）。`blocked` ならプレイブックに入らず `/plan-interview` へ。原則24本 + プレイブック + 検証重視。完了前検証の入口は **`/verify-change`**。判定の正本は **`/verify-done`**。ユーザー操作の証明レシピは、その入口が **`/create-verification-skill`** または **`/maintain-verification-skill`** を実行する。検証・層配線は genai ドメインスキル、リファクタ調査は `/refactor-check` が正本。
+- **omega-mode**: `/omega-mode` コマンド起動時、`commands/omega-mode.md` と `skills/forge-mode/`（原則は `skills/principle-*/`（24 本））が `global.mdc` より優先。起動直後に **Intent gate**（Align vs Ship）。`blocked` ならプレイブックに入らず `/plan-interview` へ。原則24本 + プレイブック + 検証重視。完了前検証の入口は **`/verify-change`**。判定の正本は **`/verify-done`**。ユーザー操作の証明レシピは、その入口が **`/create-verification-skill`** または **`/maintain-verification-skill`** を実行する。検証・層配線は genai ドメインスキル、リファクタ調査は `/refactor-check` が正本。
 
-コマンド（入口）とスキル（原則・プレイブック本体）はどちらも **forge-mode** という名前で統一しています。
+コマンド（入口）は **`/omega-mode`**、スキル（原則・プレイブック本体）は **`forge-mode`** です。
 
 ## genai と pstack、mattpocock の統合方針
 
@@ -274,7 +274,7 @@ Dashboard または Agents Window から環境を再 Build する。
 | pstack `correct` / `no-prose` / `benchmark-checklist` | 採用（`omega/skills/correct`、`no-prose`、`benchmark-checklist`）。原則 **explain-the-number** は `principle-explain-the-number` |
 | `poteto-agent` | **`forge-agent`** にリネーム |
 | `cursor-team-kit`（deslop, control-*） | 未導入時は skip、手動 verify で代替 |
-| grilling vs never-block | **Intent gate。** Align は `/plan-interview`（→ `grilling` の frontier ラウンド）。Ship は `/forge-mode`。同じターンで両方オンにしない |
+| grilling vs never-block | **Intent gate。** Align は `/plan-interview`（→ `grilling` の frontier ラウンド）。Ship は `/omega-mode`。同じターンで両方オンにしない |
 
 詳細は `skills/forge-mode/SKILL.md` の **ルーティング** と **Intent gate** を参照。
 
@@ -296,5 +296,7 @@ https://github.com/mattpocock/skills/tree/main/skills
 https://github.com/cursor/plugins/tree/main/pstack 
 https://github.com/openai/plugins/tree/main/plugins
 https://github.com/nanaism/yomiyasu
+
+
 
 
