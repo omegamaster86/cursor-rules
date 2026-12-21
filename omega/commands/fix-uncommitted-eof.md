@@ -23,4 +23,5 @@ bash .cursor/scripts/fix-uncommitted-eof.sh
 ## 注意
 
 - `.cursor/` は gitignore のためチーム clone には載らない（ローカル運用）。
-- `omega-sync` 再実行で `.cursor/commands` が symlink に戻ったら、本コマンドを再配置する。
+- `.cursor/commands` は実ディレクトリで、共有コマンドはファイル単位の symlink。PJ 固有コマンドは実ファイルとして置ける。`omega-sync` は共有名の symlink を張り直す。
+

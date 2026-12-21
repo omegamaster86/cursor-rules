@@ -55,8 +55,41 @@ link_path() {
   ln -sfn "$source" "$target"
 }
 
-link_path "$OMEGA/commands" "$WS_CURSOR/commands"
-link_path "$OMEGA/agents" "$WS_CURSOR/agents"
+# Cursor does not index a directory-level symlink at .cursor/commands or .cursor/agents.
+link_markdown_dir() {
+  local source_dir="$1"
+  local target_dir="$2"
+
+  if [[ ! -d "$source_dir" ]]; then
+    return 0
+  fi
+
+  if [[ -L "$target_dir" ]]; then
+    rm "$target_dir"
+  elif [[ -e "$target_dir" && ! -d "$target_dir" ]]; then
+    echo "skip (exists as real path): $target_dir" >&2
+    return 0
+  fi
+
+  mkdir -p "$target_dir"
+
+  local src name target
+  for src in "$source_dir"/*.md; do
+    [[ -e "$src" ]] || continue
+    name="$(basename "$src")"
+    link_path "$src" "$target_dir/$name"
+  done
+
+  for target in "$target_dir"/*.md; do
+    [[ -e "$target" || -L "$target" ]] || continue
+    if [[ -L "$target" && ! -e "$target" ]]; then
+      rm "$target"
+    fi
+  done
+}
+
+link_markdown_dir "$OMEGA/commands" "$WS_CURSOR/commands"
+link_markdown_dir "$OMEGA/agents" "$WS_CURSOR/agents"
 
 for rule in global.mdc multi-agent-task-enforcement.mdc; do
   link_path "$OMEGA/rules/$rule" "$WS_CURSOR/rules/$rule"
@@ -85,3 +118,4 @@ echo "  omega:     $OMEGA"
 echo "  workspace: $WORKSPACE"
 echo "  workspace .cursor: $WS_CURSOR"
 echo "  vm skills:         $HOME_CURSOR/skills"
+

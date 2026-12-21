@@ -7,11 +7,18 @@
 1. **PJ ルート**で次を実行する（sandbox で `git pull` が失敗したら `all` 権限で再実行）。
 
 ```bash
-OMEGA_ROOT="$(dirname "$(readlink .cursor/commands)")"
+if [[ -L .cursor/commands ]]; then
+  OMEGA_ROOT="$(dirname "$(readlink .cursor/commands)")"
+elif [[ -L .cursor/commands/sync-omega.md ]]; then
+  OMEGA_ROOT="$(cd "$(dirname "$(readlink .cursor/commands/sync-omega.md)")/.." && pwd)"
+else
+  echo "cannot resolve omega root from .cursor/commands" >&2
+  exit 1
+fi
 bash "$OMEGA_ROOT/scripts/omega-sync" .
 ```
 
-`.cursor/commands` が symlink でない（旧コピー運用）ときは、ユーザーが持つ `cursor-rules` clone へのパスを聞くか、環境変数 `CURSOR_RULES` / `OMEGA` を指定して実行する。
+omega の場所が取れない（旧コピー運用）ときは、ユーザーが持つ `cursor-rules` clone へのパスを聞くか、環境変数 `CURSOR_RULES` / `OMEGA` を指定して実行する。
 
 ```bash
 bash /path/to/cursor-rules/omega/scripts/omega-sync .
@@ -29,3 +36,4 @@ chmod +x /path/to/cursor-rules/omega/scripts/omega-sync
 ```
 
 `omega/scripts/projects.txt` に PJ を書いておけば、全 PJ 一括は `omega/scripts/omega-sync-all` を実行する。
+
