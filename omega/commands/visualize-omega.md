@@ -7,11 +7,18 @@
 1. **PJ ルート**で次を実行する。
 
 ```bash
-OMEGA_ROOT="$(dirname "$(readlink .cursor/commands)")"
+if [[ -L .cursor/commands ]]; then
+  OMEGA_ROOT="$(dirname "$(readlink .cursor/commands)")"
+elif [[ -L .cursor/commands/visualize-omega.md ]]; then
+  OMEGA_ROOT="$(cd "$(dirname "$(readlink .cursor/commands/visualize-omega.md)")/.." && pwd)"
+else
+  echo "cannot resolve omega root from .cursor/commands" >&2
+  exit 1
+fi
 node "$OMEGA_ROOT/scripts/visualize-omega.mjs" .
 ```
 
-`.cursor/commands` が symlink でないときは、omega のパスを指定する。
+omega の場所が取れないときは、omega のパスを指定する。
 
 ```bash
 node /path/to/cursor-rules/omega/scripts/visualize-omega.mjs .
@@ -24,7 +31,14 @@ node /path/to/cursor-rules/omega/scripts/visualize-omega.mjs .
 ## 人間向け（ターミナル）
 
 ```bash
-node "$(dirname "$(readlink .cursor/commands)")/scripts/visualize-omega.mjs" .
+if [[ -L .cursor/commands ]]; then
+  OMEGA_ROOT="$(dirname "$(readlink .cursor/commands)")"
+else
+  OMEGA_ROOT="$(cd "$(dirname "$(readlink .cursor/commands/visualize-omega.md)")/.." && pwd)"
+fi
+node "$OMEGA_ROOT/scripts/visualize-omega.mjs" .
 ```
 
 成果物は PJ ルートの `skills-commands-map.html`。ブラウザで開く。
+
+

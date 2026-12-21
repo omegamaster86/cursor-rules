@@ -126,9 +126,9 @@ Cloud テンプレは PJ ごとに `omega-cloud-init` を実行する（一括�
 
 | パス | ローカル | Cloud | 備考 |
 |------|----------|-------|------|
-| `.cursor/commands/` | omega への symlink | VM 上で omega へリンク | 共有 |
+| `.cursor/commands/` | 実ディレクトリ。中の `*.md` は omega への symlink | VM 上で同じ形 | 共有。Cursor はディレクトリ symlink を index しない |
 | `.cursor/agents/` | 同上 | 同上 | 共有 |
-| `.cursor/rules/global.mdc` 等 | 同上 | 同上 | 共有 |
+| `.cursor/rules/global.mdc` 等 | omega への symlink | 同上 | 共有 |
 | `.cursor/rules/forge-models.mdc` | omega への symlink | 初回コピー | ローカルは正本追従。Cloud は PJ コピー。Task `model` の正本（未設定ロールは親チャットモデル） |
 | `.cursor/skills/<共有>/` | omega への symlink | VM 上でリンク | 共有。`verify-change` を含む |
 | `.cursor/skills/verify-<app>/` | PJ 固有の実ディレクトリ | PJ 固有の実ディレクトリ | install は実ディレクトリを上書きしない |
@@ -190,8 +190,8 @@ PJ ルートから実行する場合:
 
 | パス | 種類 |
 |------|------|
-| `.cursor/commands/` | omega への symlink |
-| `.cursor/agents/` | omega への symlink |
+| `.cursor/commands/` | 実ディレクトリ。中の `*.md` は omega への symlink |
+| `.cursor/agents/` | 同上 |
 | `.cursor/rules/global.mdc` 等 | omega への symlink |
 | `.cursor/rules/forge-models.mdc` | omega への symlink（`omega-sync` で実ファイルは差し替え） |
 | `.cursor/skills/<共有 skill>/` | omega への symlink（`verify-change` を含む） |
@@ -234,7 +234,7 @@ Dashboard または Agents Window から環境を再 Build する。
 
 ### 旧 cp 方式から移行する場合
 
-`.cursor/commands` や `.cursor/agents` が **実ディレクトリ**（旧コピー）のままだと symlink がネストする可能性があります。共有分を退避または削除してから `omega-sync` を実行してください。omega に無いローカル skill（PJ 固有の `verify-<app>` を含む）は残して問題ありません。
+旧運用で `.cursor/commands` や `.cursor/agents` が **ディレクトリ symlink**、または中の共有ファイルが **実ファイルのコピー** のときは、`omega-sync` を再実行してください。ディレクトリ symlink は実ディレクトリに置き換わり、各 `*.md` が正本への symlink になります。omega に無いローカル command / skill（PJ 固有の `verify-<app>` を含む）は残して問題ありません。共有名の実ファイルコピーが残っていると、そのファイルだけ正本に追従しません。
 
 ## 使い方
 
@@ -296,6 +296,9 @@ https://github.com/mattpocock/skills/tree/main/skills
 https://github.com/cursor/plugins/tree/main/pstack 
 https://github.com/openai/plugins/tree/main/plugins
 https://github.com/nanaism/yomiyasu
+
+
+
 
 
 
