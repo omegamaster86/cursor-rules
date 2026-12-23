@@ -12,14 +12,14 @@
 
 **Descriptions.** PR body は briefing。diff を持つ reviewer が 1 分以内に「なぜ」「何を意図的に外した」「何が壊れうる」「どう証明した」を把握できる。短い文。identifier の壁は避ける。squash commit body は PR body と同じ。40 行を超えるなら body を削る。
 
-各節は `##` 見出し（bold リードインではない）。この順。言うことが無い節は落とす。
+各節は `##` 見出し（bold リードインではない）。この順。`## テスト計画` 以外で言うことが無い節は落とす。
 
-- `## Why` — 問題と approach を 1–3 文。SHA 列や rebase 系譜は書かない。
-- `## What changed` — 1–3 bullet。変更を担う symbol / path だけ名指す。rename / retarget は両側。
-- `## Scope` — この PR がカバーするものと意図的に外すもの（follow-up、known gap）。1–3 項目。ファイル別エッセイは書かない。
-- `## Tradeoffs` — reviewer が聞きそうな、採用しなかった代替だけ。本当の選択が無ければ省略。
-- `## Blast Radius` — 誰 / 何に触れる、なぜ safe または risky。main が red ならそのコスト。
-- `## Verification` — 1–3 bullet。実際の run path と結果。perf は primary 数字 1 つを単位付き `before → after`。残りの evidence はリンク（multi-agent-candidates / swarm ディレクトリ等）。sample 手法の長文や metric 表は body に貼らない。
+- `## なぜ` — 問題と approach を 1–3 文。SHA 列や rebase 系譜は書かない。
+- `## 変更内容` — 1–3 bullet。変更を担う symbol / path だけ名指す。rename / retarget は両側。
+- `## 範囲` — この PR がカバーするものと意図的に外すもの（follow-up、known gap）。1–3 項目。ファイル別エッセイは書かない。
+- `## 影響範囲` — 誰 / 何に触れる、なぜ safe または risky。main が red ならそのコスト。
+- `## 検証` — 1–3 bullet。実際の run path と結果。perf は primary 数字 1 つを単位付き `before → after`。残りの evidence はリンク（multi-agent-candidates / swarm ディレクトリ等）。sample 手法の長文や metric 表は body に貼らない。
+- `## テスト計画` — この PR で直した内容が対象環境で反映されているかを確認するチェックリスト。各項目は操作と期待結果。検証の再掲はしない。
 
 その後、主張を証明する video / screenshot を付ける。full SHA、lane 逐語 recital、「CLEAN」 verdict はリンク成果物へ。commit body は subject を restate しない。
 
@@ -34,6 +34,5 @@
 **Babysit.** Opening a PR は babysit を開始しない。URL を出して build を続ける。phase / stack が揃った後、ユーザーが求めたときだけ別 pass で **Babysit**（`babysit.md`）。各 PR ごとの babysit は build を止め、後続 wave で restart される commit に check を浪費する。intent から drift した feedback には push back。
 
 PR を開く subagent は `agent-review` スキルを実行、URL を返し、babysit しない（Autopilot-full / Autopilot-stack owner は brief に従う）。parent に return。
-
 
 
