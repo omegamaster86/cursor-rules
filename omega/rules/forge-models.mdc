@@ -17,36 +17,36 @@ alwaysApply: true
 `/setup-forge` はこのリストと照合する。ロール未設定時のフォールバックではない。
 
 - `inherit`（行の値としてのみ。Task では `model` 省略）
-- `claude-opus-5-5-medium`
-- `claude-sonnet-5-5-high`
+- `claude-opus-5-6-medium`
+- `claude-sonnet-5-6-medium`
 - `composer-2.5`
 - `composer-2.5-fast`
 - `gemini-4-neon-medium`
 - `grok-4.7-medium`
 - `muse-wonder-1.0-medium`
 
-feature, refactoring: claude-opus-5-5-medium
-bug-fix: claude-opus-5-5-medium
-perf-issue: claude-opus-5-5-medium
-hillclimb: claude-opus-5-5-medium
+feature, refactoring: claude-opus-5-6-medium
+bug-fix: claude-sonnet-5-6-medium
+perf-issue: claude-opus-5-6-medium
+hillclimb: claude-opus-5-6-medium
 judgment and prose: gemini-4-neon-medium
 hardest tasks: gemini-4-neon-medium
-how explorer: claude-opus-5-5-medium
+how explorer: claude-sonnet-5-6-medium
 how explainer: gemini-4-neon-medium
-why investigators: claude-opus-5-5-medium
+why investigators: claude-opus-5-6-medium
 why synthesizer: gemini-4-neon-medium
-reflect tooling: claude-opus-5-5-medium
+reflect tooling: claude-opus-5-6-medium
 reflect judgment, divergent, synthesizer: gemini-4-neon-medium
-multi-agent-candidates runners: gemini-4-neon-medium, gemini-4-neon-medium, claude-opus-5-5-medium
-architect runners: gemini-4-neon-medium, claude-opus-5-5-medium
-review orchestrator opus: claude-opus-5-5-medium
+multi-agent-candidates runners: gemini-4-neon-medium, gemini-4-neon-medium, claude-opus-5-6-medium
+architect runners: gemini-4-neon-medium, claude-opus-5-6-medium
+review orchestrator opus: claude-opus-5-6-medium
 review orchestrator gemini correctness: gemini-4-neon-medium
 review orchestrator gemini quality: gemini-4-neon-medium
 review orchestrator security: gemini-4-neon-medium
 review orchestrator blast radius: gemini-4-neon-medium
-swarm workers: claude-opus-5-5-medium
-code security workers: claude-opus-5-5-medium
-code security verifier panel: claude-opus-5-5-medium, claude-sonnet-5-5-high, gemini-4-neon-medium
+swarm workers: claude-sonnet-5-6-medium
+code security workers: claude-opus-5-6-medium
+code security verifier panel: claude-opus-5-6-medium, claude-sonnet-5-6-medium, gemini-4-neon-medium
 code-simplifier: gemini-4-neon-medium
 
 # 並列設計: multi-agent-candidates / architect runners。カバレッジ・レース: swarm workers。code-security: skills/code-security/references/task-models.md。code-simplifier スキル: skills/code-simplifier/references/task-models.md。agent-review: resolve-lane-models.mjs（上記 review orchestrator * 行）。
