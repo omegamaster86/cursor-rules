@@ -10,7 +10,7 @@
 - `diff_stat`: `git diff --stat <base>...HEAD` の結果
 - `structural_audit_summary`: 親が実施した構造チェック要約（任意）
 - `reuse_hints`: 親の構造チェックにおけるクローン候補（任意）
-- `coding_guidelines`: 任意
+- `coding_guidelines`: 任意。親が project overlay を読んだときだけ渡される。
 
 ## 必須ルール
 
@@ -23,6 +23,7 @@
    - サブエージェント内で構造チェックをゼロからやり直さない（親の要約 + 差分で足りる範囲のみ補強）。
 6. `.cursor/skills/nextjs-code-review/SKILL.md` の **構造・配置・命名・ファイル分割** 観点のみ参照する（正しさの網羅的準拠評価は正しさレーンに任せる）。
 7. 新規 util / 型 / ヘルパーが既存実装と重複しうるときは、`reuse-check` 相当の観点で `QUALITY-IMPORTANT` 以上を検討する。
+8. `coding_guidelines` があるとき: 品質・残骸・差分外の設定に関する追加観点だけを評価する。挙動バグの深掘りは正しさレーンに任せる。無いときは汎用の品質監査だけを行う。
 
 ## 監査基準（Non-Negotiable）
 

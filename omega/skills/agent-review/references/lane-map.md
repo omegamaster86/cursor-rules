@@ -8,3 +8,5 @@
 | E Blast | `blast-radius` スキル全文 |
 
 プロジェクトの `.cursor/skills/*/references/rules-map.md` がある場合は、該当章だけ on-demand で読む（全文読みしない）。
+
+対象 PJ に `.cursor/review/agent-review-overlay.md` がある場合は、[project-overlay.md](project-overlay.md) に従い親が読み、A / B / C へ `coding_guidelines` として渡す。無い場合は読まない。

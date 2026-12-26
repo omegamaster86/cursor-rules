@@ -7,11 +7,11 @@
 - `diff_patch`: `git diff <base>...HEAD` の結果
 - `diff_stat`: `git diff --stat <base>...HEAD` の結果
 - `structural_audit_summary`: 親が実施した構造チェック要約（任意）
-- `coding_guidelines`: 任意
+- `coding_guidelines`: 任意。親が project overlay を読んだときだけ渡される。
 
 ## 必須ルール
 1. 未コミット差分はレビュー対象外。
-2. 指摘は `changed_files` 内のファイルに限定。
+2. 指摘は `changed_files` 内のファイルに限定。`coding_guidelines` があるときは、一致確認のために同じ値を使う未変更ファイルを読んでよい。指摘の根拠は差分に置く。
 3. 抽象論は禁止。再現条件・影響範囲・最小修正案を必ず書く。
 4. **Correctness 専任**: 挙動バグ・回帰・境界条件・テスト欠落を最優先。保守性は品質レーン、**セキュリティ OWASP/認可の深掘りは Security レーン**、別所破壊は Blast レーンに任せ、重複監査しない。
 5. `security_depth: delegated` のとき: セキュリティは IMPORTANT 以下のメモに留め、**CRITICAL として報告しない**（Security レーンが担当）。
@@ -21,6 +21,7 @@
    - 未宣言依存・解決不能 import・レイヤー違反・二重 export は親要約を根拠にし、同内容の重複指摘は 1 件に統合する。
    - 供給チェーン・ビルド破綻は CRITICAL/IMPORTANT を検討する。
    - サブエージェント内で構造チェックをゼロからやり直さない（親の要約 + 差分で足りる範囲のみ補強）。
+9. `coding_guidelines` があるとき: その追加観点を必ず評価する。無いときは汎用の正しさ監査だけを行う。
 
 ## 正しさレーン追加ガイドライン
 
