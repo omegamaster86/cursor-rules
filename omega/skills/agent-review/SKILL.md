@@ -18,6 +18,7 @@ disable-model-invocation: true
 |----------|-----------|
 | 0 出力 | [artifacts.md](references/artifacts.md) |
 | 1 base・差分 | [base-resolution.md](references/base-resolution.md) |
+| 0.2 overlay | [project-overlay.md](references/project-overlay.md) |
 | 0.3 Router | [dimension-router.md](references/dimension-router.md) |
 | 0.5 構造 | [structural-audit.md](references/structural-audit.md) |
 | 1.9 モデル | [resolve-lane-models.md](references/resolve-lane-models.md) + `scripts/resolve-lane-models.mjs` — **Task 起動前必須** |

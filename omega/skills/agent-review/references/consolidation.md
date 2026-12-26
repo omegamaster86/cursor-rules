@@ -39,11 +39,10 @@ A×B 統合はフェーズ2.6で親コンテキスト上に行う（[lane-correc
 2. レーン分担を守り、他レーンの深掘りをしない。
 3. 抽象論禁止。再現条件・影響・最小修正案。
 4. nextjs-code-review 準拠は主に A/B（[lane-map.md](lane-map.md)）。
-5. サブエージェントの生ログ全文は再掲しない。統合セクションに finding 単位で載せる（生ログは親コンテキストのみ保持）。
-6. Must Fix の正本は **チャット** の `## Must Fix Before Merge` のみ。
+5. project overlay があるときは、A/B/C が overlay 観点を評価していること。overlay 由来の finding も既存の重大度で統合する。
+6. サブエージェントの生ログ全文は再掲しない。統合セクションに finding 単位で載せる（生ログは親コンテキストのみ保持）。
+7. Must Fix の正本は **チャット** の `## Must Fix Before Merge` のみ。
 
 チャットには [consolidated-output-format.md](consolidated-output-format.md) の **`# Triple Hybrid Review Result` 全文**を必ず出す（要約のみ禁止）。
-
-
 
 

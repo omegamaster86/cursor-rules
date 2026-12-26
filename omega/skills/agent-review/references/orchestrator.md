@@ -28,6 +28,7 @@
 ## フェーズ
 
 - フェーズ0: base 解決・差分取得
+- フェーズ0.2: Project overlay — [project-overlay.md](project-overlay.md)（ファイルが無ければスキップ）
 - フェーズ0.3: Dimension Router — [dimension-router.md](dimension-router.md)
 - フェーズ0.5: 構造チェック — [structural-audit.md](structural-audit.md)
 - フェーズ0.6: PR 既存コメント（任意）
@@ -43,7 +44,13 @@
 
 [base-resolution.md](base-resolution.md) に従い `base_branch` を決め、差分を取得する。
 
-共通コンテキスト: `base_branch` / `changed_files` / `diff_patch` / `diff_stat` / `active_lanes` / `security_depth: delegated`
+共通コンテキスト: `base_branch` / `changed_files` / `diff_patch` / `diff_stat` / `active_lanes` / `security_depth: delegated` / `project_overlay`（任意）
+
+---
+
+## 0.2 Project overlay（親）
+
+[project-overlay.md](project-overlay.md) に従う。対象 PJ に `.cursor/review/agent-review-overlay.md` があれば全文を読み `project_overlay` として保持する。無ければ overlay なしで続行する。
 
 ---
 
@@ -84,20 +91,25 @@ Open PR 時: `gh pr view --json comments,reviewThreads` → `pr_context_summary`
 
 レーン手順の絶対パス（対象 PJ の `.cursor/skills/agent-review/lanes/`）をプロンプトに明示する。
 
+`project_overlay` があるときだけ、A / B / C に `coding_guidelines` として overlay 全文を渡す。無いときは `coding_guidelines` を渡さない。
+
 ### A — Correctness（Codex）
 
 - 手順: `lanes/correctness-codex.md`
 - 追加: `security_depth: delegated`, `lane_role: correctness`
+- overlay があるとき: `coding_guidelines`（overlay 全文）
 
 ### B — Correctness（Sonnet）
 
 - 手順: `lanes/correctness-sonnet.md`
 - 追加: 同上
+- overlay があるとき: `coding_guidelines`（overlay 全文）
 
 ### C — Quality
 
 - 手順: `lanes/quality.md`
 - 追加: `reuse_hints`
+- overlay があるとき: `coding_guidelines`（overlay 全文）
 
 ### D — Security
 

@@ -13,6 +13,7 @@
 - Base Branch:
 - Changed Files Count:
 - Diff Stat:
+- Project overlay: loaded | none（loaded のとき `.cursor/review/agent-review-overlay.md`）
 - Resolved lane models:（`resolve-lane-models.mjs` の `lanes` を表または短い JSON。`warnings` があれば併記）
 
 ## Dimension Router
@@ -166,6 +167,5 @@
 - Correctness critical がない場合: `No critical issues found.`
 - Quality blocker がない場合: `No quality blockers found.`
 - 残留リスクを1-3件記載
-
 
 
