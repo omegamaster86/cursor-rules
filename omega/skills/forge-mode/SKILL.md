@@ -26,7 +26,7 @@ forge-mode から他スキル・コマンドへ委譲するときの参照。
 | 検証・層配線・BFF | `web-coding-standards` の `form-validation`、`nextjs-directory-structure` の `practice-bff` / `practice-server-actions`、`supabase-implementation` の `edge-auth` |
 | リファクタ・削減・簡素化（ユーザー指示時） | `/.cursor/commands/refactor-check.md` |
 | 挙動固定のまま直近 diff の仕上げ編集 | **`code-simplifier`** スキル（`/.cursor/skills/code-simplifier/SKILL.md`） |
-| 完了宣言前の検証（forge-mode ゲート） | `/.cursor/commands/verify-done.md` |
+| 完了宣言前の検証（forge-mode ゲート） | `/.cursor/skills/verify-done/SKILL.md` |
 | 今回の変更の動作証明を一括で（PR 前） | **verify-change**（`/.cursor/skills/verify-change/SKILL.md`）。最後に verify-done を実行する。差分レビューは `/agent-review` |
 | 長時間・離席後レビュー・ループ実行の決定証跡 | **`decision-log`** スキル（Notion。TSV / show-me-your-work は使わない） |
 | 設計・経緯の「なぜ」（動機・トレードオフ・履歴） | **`why`** スキル（how はランタイム・構造） |
@@ -142,7 +142,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Verification**
 
-- **Prove It Works** — 実行手順の正本は **`/verify-done`** コマンド（`commands/verify-done.md`）。タスク後、完了宣言前。テストは手段の一つ；変更に応じて proof を選ぶ。プロキシや「コンパイル通った」ではなく実アーティファクトで検証。背景は **principle-prove-it-works**（任意）。
+- **Prove It Works** — 実行手順の正本は **`/verify-done`** スキル（`skills/verify-done/SKILL.md`）。タスク後、完了宣言前。テストは手段の一つ；変更に応じて proof を選ぶ。プロキシや「コンパイル通った」ではなく実アーティファクトで検証。背景は **principle-prove-it-works**（任意）。
 - **Fix Root Causes.** デバッグ中。症状をごまかさず根本で直す。再現が先。nil-check で crash を黙らせない。**principle-fix-root-causes**。
 - **Sequence Work into Verifiable Units.** 複数ステップ作業（スイープ、マイグレーション、類似編集の run）とコミット・PR の積み方。各単位がチェックで終わる小さな単位に分割し、次の前に各単位を検証、順序はシーケンス自身が証明するように。**principle-sequence-verifiable-units**。
 - **Test Behavior, Not Implementation.** テストの作成・変更・維持。ユーザー視点のリテラル assert。**principle-test-behavior-not-implementation**。

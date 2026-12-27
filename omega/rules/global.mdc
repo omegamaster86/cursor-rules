@@ -21,7 +21,7 @@ alwaysApply: true
 - 「不明点は必ず確認」→ `/omega-mode` かつ Intent gate 通過後の可逆作業は **`principle-never-block-on-the-human`** スキル（`.cursor/skills/principle-never-block-on-the-human/SKILL.md`）に従い進めてよい。gate が `blocked` なら確認せず進まない。プロダクト方向が未確定なら `/plan-interview` を先に使う
 - 「明示的指示以外変更しない」→ プレイブックスコープ内の実装変更は可（Intent gate 通過後）
 
-**forge-mode 中の完了報告:** Lints / ReadLints のみでは完了とみなさない。TypeScript 変更後は `verify-done` で typecheck（例: `tsc --noEmit`）を proof に含め、IDE・ビルドが赤のまま「完了」と言わない（詳細は `commands/omega-mode.md` 完了ゲート、`commands/verify-done.md`）。
+**forge-mode 中の完了報告:** Lints / ReadLints のみでは完了とみなさない。TypeScript 変更後は `verify-done` で typecheck（例: `tsc --noEmit`）を proof に含め、IDE・ビルドが赤のまま「完了」と言わない（詳細は `commands/omega-mode.md` 完了ゲート、`skills/verify-done/SKILL.md`）。
 
 **通常チャット**（forge-mode 未起動）では、以下の標準フローを適用します。
 
@@ -110,4 +110,5 @@ alwaysApply: true
 ---
 
 以上の指示に従い、確実で質の高い実装を行います。
+
 

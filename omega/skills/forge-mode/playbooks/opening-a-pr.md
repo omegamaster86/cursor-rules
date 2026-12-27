@@ -1,6 +1,6 @@
 ### Opening a PR
 
-他のすべての playbook 末尾で呼び出し。**直前に `/verify-done` を PASS してから** PR を開く（`commands/verify-done.md`）。
+他のすべての playbook 末尾で呼び出し。**直前に `/verify-done` を PASS してから** PR を開く（`skills/verify-done/SKILL.md`）。
 
 **Worktree.** main から git worktree で作業。subagent は inherit。同 branch 上の複数 `Task` は各々 own worktree、または間に `git fetch && git reset --hard origin/<branch>`。unrelated work の dirty branch：patch out、fresh worktree、apply。snarled worktree：main から reset、minimal に redo。
 
@@ -34,5 +34,6 @@
 **Babysit.** Opening a PR は babysit を開始しない。URL を出して build を続ける。phase / stack が揃った後、ユーザーが求めたときだけ別 pass で **Babysit**（`babysit.md`）。各 PR ごとの babysit は build を止め、後続 wave で restart される commit に check を浪費する。intent から drift した feedback には push back。
 
 PR を開く subagent は `agent-review` スキルを実行、URL を返し、babysit しない（Autopilot-full / Autopilot-stack owner は brief に従う）。parent に return。
+
 
 
