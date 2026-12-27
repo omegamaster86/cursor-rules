@@ -9,7 +9,7 @@
 | `/omega-mode`（command） | 非自明な実装・調査のメイン入口（Ship。Intent gate 通過後） |
 | `/plan-interview`（skill） | 何を・なぜ・用語（Align）。forge より先。モデル自動起動しない |
 | `/verify-change`（skill） | 今回の変更の証明の入口。必要なら `verify-*` の作成・保守・Drive のあと `/verify-done` |
-| `/verify-done`（command） | 完了前検証の正本（forge-mode ゲート。`/verify-change` の最後） |
+| `/verify-done`（skill） | 完了前検証の正本（forge-mode ゲート。`/verify-change` の最後） |
 | `/create-verification-skill`（command） | 対象 PJ にユーザー操作の証明レシピ（`verify-<app>`）を生成 |
 | `/maintain-verification-skill`（command） | 上記 feature map の監査・更新（プロダクトコードは触らない） |
 | `/setup-forge`（skill） | ロール別モデル・reasoning budget を `forge-models.mdc` に書く |
@@ -65,6 +65,7 @@
 | `correct` | 繰り返しミスを repo 変更で再発不能に（architecture → lint → test） |
 | `no-prose` | エージェント向け散文の監査、enforce 可能分の code 化、blind ablation による刈り込み（`/no-prose`） |
 | `decision-log` | 長時間 run の監査証跡（Notion DB 正本。forge プレイブック・figure-it-out からルーティング） |
+| `verify-done` | 完了前検証の正本（`/verify-done`。forge-mode ゲート。`/verify-change` の最後） |
 | `verify-change` | 今回の変更の証明の入口（`/verify-change`。最後は `/verify-done`。差分レビューは `agent-review`） |
 | `create-verification-skill` | PJ 固有の動作確認スキルと feature map を生成 |
 | `maintain-verification-skill` | 上記のソース読み + ライブ drive によるメンテ |
@@ -146,7 +147,6 @@ Investigation / Bug fix / Perf / Hillclimb / Runtime・Trace forensics / Feature
 | `file-brief` | 単ファイル調査 |
 | `reuse-check` | 既存コード流用チェック |
 | `refactor-check` | リファクタ・削減チェック（ユーザー指示時） |
-| `verify-done` | 完了前検証（forge-mode ゲート・任意呼び出し） |
 | `verify-change` | 上記の入口。操作経路があるとき `verify-*` を作成・保守・Drive してから `verify-done` |
 | `create-verification-skill` | 対象 PJ に `verify-<app>` を生成 |
 | `maintain-verification-skill` | `verify-<app>` の feature map 監査 |
@@ -164,6 +164,9 @@ Investigation / Bug fix / Perf / Hillclimb / Runtime・Trace forensics / Feature
 | `yomiyasu` | Cursor 抜粋版。明示依頼時のみ（上表） |
 | `code-security` | 自己完結スキャン手順。明示依頼時のみ（上表） |
 | `agent-review` | `security-review` サブエージェント前提。`/agent-review` で明示起動 |
+
+
+
 
 
 

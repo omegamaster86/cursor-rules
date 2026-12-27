@@ -14,7 +14,7 @@ disable-model-invocation: true
 |------|------|
 | レシピが無い | `/.cursor/skills/create-verification-skill/SKILL.md` |
 | map が古い | `/.cursor/skills/maintain-verification-skill/SKILL.md` |
-| 完了判定 | `/.cursor/commands/verify-done.md` |
+| 完了判定 | `/.cursor/skills/verify-done/SKILL.md` |
 | 操作手順 | 選んだ `/.cursor/skills/verify-*/SKILL.md` |
 
 ## やらないこと

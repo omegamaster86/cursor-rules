@@ -1,7 +1,7 @@
 ---
 name: verify-done
-model: inherit
-description: タスク完了宣言の前に、変更に応じた proof を選び実行する。テストは手段の一つ。毎回フルテストは不要。forge-mode 完了ゲートおよびユーザー任意呼び出し用。
+description: "タスク完了宣言の前に、変更に応じた proof を選び実行する。テストは手段の一つ。毎回フルテストは不要。forge-mode 完了ゲートおよびユーザー任意呼び出し用。/verify-done、完了宣言前、Opening a PR の直前。"
+disable-model-invocation: true
 ---
 
 # 完了前検証（verify-done）
@@ -12,7 +12,7 @@ description: タスク完了宣言の前に、変更に応じた proof を選び
 
 **テストは手段の一つ。** 毎回 `npm test` 全件は不要。変更種別に応じて **1〜3 個の proof** を選び実行する。
 
-哲学・背景は `principle-prove-it-works/SKILL.md`。本コマンドが **実行手順の正本**。
+哲学・背景は `principle-prove-it-works/SKILL.md`。本スキルが **実行手順の正本**。
 
 ## いつ使う
 
@@ -26,10 +26,10 @@ description: タスク完了宣言の前に、変更に応じた proof を選び
 
 ## 実行環境（重要）
 
-- 本コマンドは **コマンドを配置した対象リポジトリ（PJ）** 内で完結させる。
+- 本スキルは **スキルを配置した対象リポジトリ（PJ）** 内で完結させる。
 - **proof は実際に実行する**（`Read` / diff 確認だけで終わらせない — Tier に応じてコマンド実行・値の読み取り・smoke を行う）。
 - サブエージェントや delegate の要約は **proof にしない**。`git diff`、実行出力、DB/API の実値を自分で確認する。
-- UI / CLI 検証は、対象 PJ に `.cursor/skills/verify-*/` があればその Launch / Doctor / Drive を使う。無ければブラウザ MCP または手動 smoke（Playwright 等があればそれを使う）。証明レシピ自体が無い PJ では `/create-verification-skill` を案内してよい（本コマンドの完了判定は今回の変更の proof で行う）。
+- UI / CLI 検証は、対象 PJ に `.cursor/skills/verify-*/` があればその Launch / Doctor / Drive を使う。無ければブラウザ MCP または手動 smoke（Playwright 等があればそれを使う）。証明レシピ自体が無い PJ では `/create-verification-skill` を案内してよい（本スキルの完了判定は今回の変更の proof で行う）。
 
 ## Step 0: スコープ確定
 
@@ -117,14 +117,14 @@ PJ にテストがある場合の参照（任意）:
 
 ## Step 5: forge-mode との接続
 
-- **Opening a PR** の前に本コマンドを通し、**PASS** であること。
+- **Opening a PR** の前に本スキルを通し、**PASS** であること。
 - FAIL / PARTIAL のまま PR を開かない（ユーザーが明示的に proceed を指示した場合を除く）。
-- Refactoring プレイブック step 5（behavior unchanged の prove）も本コマンドの Tier B/C/D で満たす。
+- Refactoring プレイブック step 5（behavior unchanged の prove）も本スキルの Tier B/C/D で満たす。
 
 ## 関連
 
 - 哲学: `principle-prove-it-works/SKILL.md`
 - 単位ごとの積み方: `principle-sequence-verifiable-units/SKILL.md`
-- 入口: `skills/verify-change/SKILL.md`（`/verify-change`）。操作経路の作成・保守・Drive のあと、本コマンドで判定する
+- 入口: `skills/verify-change/SKILL.md`（`/verify-change`）。操作経路の作成・保守・Drive のあと、本スキルで判定する
 - ユーザー操作レシピの生成 / メンテ: `skills/create-verification-skill/SKILL.md`、`skills/maintain-verification-skill/SKILL.md`
 - forge-mode 入口: `commands/omega-mode.md`
