@@ -4,8 +4,8 @@
 
 | 項目 | 値 |
 |------|-----|
-| 追跡コミット | `9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280`（`UPSTREAM_COMMIT`） |
-| 更新日 | 2026-12-24 |
+| 追跡コミット | `a4351dd7ce7ab86cc94a183efb05abaccbae2470`（`UPSTREAM_COMMIT`） |
+| 更新日 | 2026-12-28 |
 
 omega で採用している抜粋は `omega/skills/grilling`（および入口 `grill-me`）。同期手順は `omega/skills/grilling/references/UPSTREAM.md`。
 
