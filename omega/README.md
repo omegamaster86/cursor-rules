@@ -258,11 +258,11 @@ Dashboard または Agents Window から環境を再 Build する。
 ## モードの関係
 
 - **通常モード**: `global.mdc` が適用。タスク分析・実行結果報告フォーマットあり。
-- **omega-mode**: `/omega-mode` コマンド起動時、`commands/omega-mode.md` と `skills/forge-mode/`（原則は `skills/principle-*/`（24 本））が `global.mdc` より優先。起動直後に **Intent gate**（Align vs Ship）。`blocked` ならプレイブックに入らず `/plan-interview` へ。原則24本 + プレイブック + 検証重視。完了前検証の入口は **`/verify-change`**。判定の正本は **`/verify-done`**。ユーザー操作の証明レシピは、その入口が **`/create-verification-skill`** または **`/maintain-verification-skill`** を実行する。検証・層配線は genai ドメインスキル、リファクタ調査は `/refactor-check` が正本。
+- **omega-mode**: `/omega-mode` コマンド起動時、`commands/omega-mode.md` と `skills/forge-mode/`（原則は `skills/principle-*/`（24 本））が `global.mdc` より優先。起動直後に **Intent gate**（Align vs Ship）。`blocked` ならプレイブックに入らず `/plan-interview` へ。原則24本 + プレイブック + 検証重視。完了前検証の入口は **`/verify-change`**。判定の正本は **`/verify-done`**。ユーザー操作の証明レシピは、その入口が **`/create-verification-skill`** または **`/maintain-verification-skill`** を実行する。検証・層配線は ドメインスキル、リファクタ調査は `/refactor-check` が正本。
 
 コマンド（入口）は **`/omega-mode`**、スキル（原則・プレイブック本体）は **`forge-mode`** です。
 
-## genai と pstack、mattpocock の統合方針
+## pstack、mattpocock の統合方針
 
 | 衝突 | 解決 |
 |------|------|
@@ -284,8 +284,7 @@ Dashboard または Agents Window から環境を再 Build する。
 
 ## 由来
 
-- `genai/` — Next.js / Supabase コーディング規約
-- `plugins-main/pstack/` — エンジニアリングワークフロー（[cursor/plugins](https://github.com/cursor/plugins) のミラー **0.15.25**、`poteto-*` は `forge-*` に改名）。omega の forge 系は **0.15.25 相当**を統合方針に沿って port（genai 差し替え・Intent gate・日本語ガイドは omega 独自）
+- `plugins-main/pstack/` — エンジニアリングワークフロー（[cursor/plugins](https://github.com/cursor/plugins) のミラー **0.15.25**、`poteto-*` は `forge-*` に改名）。omega の forge 系は **0.15.25 相当**を統合方針に沿って port
 - `openai-plugins/` — Codex プラグイン正本（[openai/plugins](https://github.com/openai/plugins) の **git submodule**）。参照パスは `openai-plugins/plugins/`（[main/plugins](https://github.com/openai/plugins/tree/main/plugins)）。Cursor プラグインは `plugins-main/` を参照
 - `claude-plugins-official/` — Claude 公式プラグイン正本（[anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) の **git submodule**）。例: `claude-security` → `omega/skills/code-security/`、`code-simplifier` → `omega/agents/code-simplifier.md` + `omega/skills/code-simplifier/`（同期: `skills/code-simplifier/scripts/sync-from-upstream.sh`）
 - `yomiyasu/` — AI 生成日本語の推敲（[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) を **git submodule**）。Cursor 向けは `omega/skills/yomiyasu/` に抜粋同梱。同期: `scripts/sync-from-upstream.sh`（[README.md](../README.md)）
@@ -296,10 +295,3 @@ https://github.com/mattpocock/skills/tree/main/skills
 https://github.com/cursor/plugins/tree/main/pstack 
 https://github.com/openai/plugins/tree/main/plugins
 https://github.com/nanaism/yomiyasu
-
-
-
-
-
-
-
