@@ -16,10 +16,10 @@ disable-model-invocation: true
 | 項目 | 値 |
 |------|-----|
 | DB 名 | Frontend 意思決定ログ |
-| data_source_id | `04d20aa1-bb32-4847-8628-11fb1570be62` |
+| data_source_id | `.cursor/decision-log/notion.json` を参照 |
 | 親ページ | 日テレ（URL は `.cursor/decision-log/notion.json` を参照） |
 
-**書き込み**: Notion MCP の `notion-create-pages` を使う。`parent.data_source_id` に上記 ID を指定し、**決定ごとに 1 ページ**を新規作成する（追記のみ。既存ページは編集・削除しない）。
+**書き込み**: Notion MCP の `notion-create-pages` を使う。`parent.data_source_id` に `notion.json` の値を指定し、**決定ごとに 1 ページ**を新規作成する（追記のみ。既存ページは編集・削除しない）。
 
 ## 形式
 
@@ -41,7 +41,7 @@ disable-model-invocation: true
 
 ```json
 {
-  "parent": { "data_source_id": "04d20aa1-bb32-4847-8628-11fb1570be62" },
+  "parent": { "data_source_id": "（.cursor/decision-log/notion.json の data_source_id）" },
   "pages": [
     {
       "properties": {
