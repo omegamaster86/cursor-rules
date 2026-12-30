@@ -16,9 +16,8 @@ disable-model-invocation: true
 | 項目 | 値 |
 |------|-----|
 | DB 名 | Frontend 意思決定ログ |
-| DB URL | https://app.notion.com/p/4fe3f493db19421db81be4715e49fbc5 |
 | data_source_id | `04d20aa1-bb32-4847-8628-11fb1570be62` |
-| 親ページ | https://app.notion.com/p/21fcdf5b89cb803fb65ed171dca61ae4（日テレ） |
+| 親ページ | 日テレ（URL は `.cursor/decision-log/notion.json` を参照） |
 
 **書き込み**: Notion MCP の `notion-create-pages` を使う。`parent.data_source_id` に上記 ID を指定し、**決定ごとに 1 ページ**を新規作成する（追記のみ。既存ページは編集・削除しない）。
 
